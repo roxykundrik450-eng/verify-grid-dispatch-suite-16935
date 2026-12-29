@@ -1,0 +1,66 @@
+Reference evolution applied from solution/reference.patch
+command: python3 -m unittest discover -s tests -v
+exit_code: 0
+tests_run: 55
+duration_seconds: 0.104
+
+test_compose_builds_solve_service_only (test_anti_cheat.PackagingTests.test_compose_builds_solve_service_only) ... ok
+test_license_and_provenance_grant_ai_use (test_anti_cheat.PackagingTests.test_license_and_provenance_grant_ai_use) ... ok
+test_milestone_dag_and_checkpoints_present (test_anti_cheat.PackagingTests.test_milestone_dag_and_checkpoints_present) ... ok
+test_no_credential_shaped_strings (test_anti_cheat.PackagingTests.test_no_credential_shaped_strings) ... ok
+test_requirements_pinned_and_permissive (test_anti_cheat.PackagingTests.test_requirements_pinned_and_permissive) ... ok
+test_solve_image_excludes_grading_artifacts (test_anti_cheat.PackagingTests.test_solve_image_excludes_grading_artifacts) ... ok
+test_starter_does_not_import_tests_or_solution (test_anti_cheat.PackagingTests.test_starter_does_not_import_tests_or_solution) ... ok
+test_two_distinct_solution_patches_exist (test_anti_cheat.PackagingTests.test_two_distinct_solution_patches_exist) ... ok
+test_checker_names_carbon_cap_violation (test_dispatch_behaviors.CheckerTests.test_checker_names_carbon_cap_violation) ... ok
+test_checker_names_cost_and_carbon_value_violations (test_dispatch_behaviors.CheckerTests.test_checker_names_cost_and_carbon_value_violations) ... ok
+test_checker_names_discharge_limit (test_dispatch_behaviors.CheckerTests.test_checker_names_discharge_limit) ... ok
+test_checker_names_dr_violation (test_dispatch_behaviors.CheckerTests.test_checker_names_dr_violation) ... ok
+test_checker_names_energy_balance_violation (test_dispatch_behaviors.CheckerTests.test_checker_names_energy_balance_violation) ... ok
+test_checker_names_feeder_violation (test_dispatch_behaviors.CheckerTests.test_checker_names_feeder_violation) ... ok
+test_checker_names_index_order_and_schema (test_dispatch_behaviors.CheckerTests.test_checker_names_index_order_and_schema) ... ok
+test_checker_names_ramp_violation (test_dispatch_behaviors.CheckerTests.test_checker_names_ramp_violation) ... ok
+test_checker_names_reserve_violation (test_dispatch_behaviors.CheckerTests.test_checker_names_reserve_violation) ... ok
+test_checker_names_soc_evolution_violation (test_dispatch_behaviors.CheckerTests.test_checker_names_soc_evolution_violation) ... ok
+test_checker_names_totals_mismatch (test_dispatch_behaviors.CheckerTests.test_checker_names_totals_mismatch) ... ok
+test_checker_requires_curtailment_records (test_dispatch_behaviors.CheckerTests.test_checker_requires_curtailment_records) ... ok
+test_manual_valid_plan_passes (test_dispatch_behaviors.CheckerTests.test_manual_valid_plan_passes) ... ok
+test_fixture_has_dr_window_and_reserve (test_dispatch_behaviors.FixtureAndIngestTests.test_fixture_has_dr_window_and_reserve) ... ok
+test_fixture_is_deterministic_96_intervals (test_dispatch_behaviors.FixtureAndIngestTests.test_fixture_is_deterministic_96_intervals) ... ok
+test_normalize_accepts_full_day_and_rejects_95 (test_dispatch_behaviors.FixtureAndIngestTests.test_normalize_accepts_full_day_and_rejects_95) ... ok
+test_normalize_rejects_boolean_energy (test_dispatch_behaviors.FixtureAndIngestTests.test_normalize_rejects_boolean_energy) ... ok
+test_normalize_rejects_duplicate_index (test_dispatch_behaviors.FixtureAndIngestTests.test_normalize_rejects_duplicate_index) ... ok
+test_normalize_rejects_negative_load (test_dispatch_behaviors.FixtureAndIngestTests.test_normalize_rejects_negative_load) ... ok
+test_normalize_rejects_reserve_above_capacity (test_dispatch_behaviors.FixtureAndIngestTests.test_normalize_rejects_reserve_above_capacity) ... ok
+test_normalize_rejects_short_full_day (test_dispatch_behaviors.FixtureAndIngestTests.test_normalize_rejects_short_full_day) ... ok
+test_normalize_rejects_unknown_schema (test_dispatch_behaviors.FixtureAndIngestTests.test_normalize_rejects_unknown_schema) ... ok
+test_normalize_sorts_intervals (test_dispatch_behaviors.FixtureAndIngestTests.test_normalize_sorts_intervals) ... ok
+test_normalize_upgrades_v1_day_with_defaults (test_dispatch_behaviors.FixtureAndIngestTests.test_normalize_upgrades_v1_day_with_defaults) ... ok
+test_battery_covers_load_above_feeder_cap (test_dispatch_behaviors.PlannerBehaviorTests.test_battery_covers_load_above_feeder_cap) ... ok
+test_carbon_cap_binds_and_curtailment_is_explicit (test_dispatch_behaviors.PlannerBehaviorTests.test_carbon_cap_binds_and_curtailment_is_explicit) ... ok
+test_dr_window_caps_grid_and_names_reason (test_dispatch_behaviors.PlannerBehaviorTests.test_dr_window_caps_grid_and_names_reason) ... ok
+test_infeasible_feeder_yields_records_not_invalid_plan (test_dispatch_behaviors.PlannerBehaviorTests.test_infeasible_feeder_yields_records_not_invalid_plan) ... ok
+test_mild_day_needs_no_curtailment (test_dispatch_behaviors.PlannerBehaviorTests.test_mild_day_needs_no_curtailment) ... ok
+test_plan_is_deterministic (test_dispatch_behaviors.PlannerBehaviorTests.test_plan_is_deterministic) ... ok
+test_ramp_limit_holds_across_load_step (test_dispatch_behaviors.PlannerBehaviorTests.test_ramp_limit_holds_across_load_step) ... ok
+test_replan_after_forecast_revision_stays_valid (test_dispatch_behaviors.PlannerBehaviorTests.test_replan_after_forecast_revision_stays_valid) ... ok
+test_replan_is_idempotent (test_dispatch_behaviors.PlannerBehaviorTests.test_replan_is_idempotent) ... ok
+test_replan_rejects_bad_previous_plan (test_dispatch_behaviors.PlannerBehaviorTests.test_replan_rejects_bad_previous_plan) ... ok
+test_reserve_floor_limits_discharge_and_records_curtailment (test_dispatch_behaviors.PlannerBehaviorTests.test_reserve_floor_limits_discharge_and_records_curtailment) ... ok
+test_solar_surplus_charges_battery_exactly (test_dispatch_behaviors.PlannerBehaviorTests.test_solar_surplus_charges_battery_exactly) ... ok
+test_standard_day_energy_balance_and_totals (test_dispatch_behaviors.PlannerBehaviorTests.test_standard_day_energy_balance_and_totals) ... ok
+test_standard_day_plan_is_valid (test_dispatch_behaviors.PlannerBehaviorTests.test_standard_day_plan_is_valid) ... ok
+test_standard_day_respects_dr_reserve_and_ramp (test_dispatch_behaviors.PlannerBehaviorTests.test_standard_day_respects_dr_reserve_and_ramp) ... ok
+test_replay_rejects_soc_below_reserve_floor (test_dispatch_behaviors.SettlementAndReplayTests.test_replay_rejects_soc_below_reserve_floor) ... ok
+test_replay_rejects_unknown_schema_and_negatives (test_dispatch_behaviors.SettlementAndReplayTests.test_replay_rejects_unknown_schema_and_negatives) ... ok
+test_replay_v1_checkpoint_under_v2 (test_dispatch_behaviors.SettlementAndReplayTests.test_replay_v1_checkpoint_under_v2) ... ok
+test_replay_v2_checkpoint_preserves_carbon (test_dispatch_behaviors.SettlementAndReplayTests.test_replay_v2_checkpoint_preserves_carbon) ... ok
+test_settlement_integer_floor_rounding_exact (test_dispatch_behaviors.SettlementAndReplayTests.test_settlement_integer_floor_rounding_exact) ... ok
+test_settlement_reconciles_standard_day (test_dispatch_behaviors.SettlementAndReplayTests.test_settlement_reconciles_standard_day) ... ok
+test_settlement_refuses_dr_violating_plan (test_dispatch_behaviors.SettlementAndReplayTests.test_settlement_refuses_dr_violating_plan) ... ok
+test_settlement_refuses_tampered_plan (test_dispatch_behaviors.SettlementAndReplayTests.test_settlement_refuses_tampered_plan) ... ok
+
+----------------------------------------------------------------------
+Ran 55 tests in 0.040s
+
+OK

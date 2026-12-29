@@ -1,0 +1,36 @@
+{
+  "components": [
+    {
+      "name": "verify-grid-dispatch-suite original material",
+      "version": "1.0.0",
+      "spdx": "MIT",
+      "role": "task, starter, solutions, verifier"
+    },
+    {
+      "name": "Python",
+      "version": "3.12.8",
+      "spdx": "PSF-2.0",
+      "role": "runtime and standard library"
+    },
+    {
+      "name": "python base image slim-bookworm",
+      "version": "3.12.8",
+      "spdx": "PSF-2.0",
+      "role": "pinned solve image, python:3.12.8-slim-bookworm"
+    },
+    {
+      "name": "pytest",
+      "version": "8.3.4",
+      "spdx": "MIT",
+      "role": "optional test runner pin"
+    }
+  ],
+  "runtime_imports": [
+    "math",
+    "random"
+  ],
+  "external_runtime_imports": [],
+  "copyleft_dependencies": [],
+  "problems": [],
+  "passed": true
+}

@@ -1,0 +1,575 @@
+{
+  "mutants": [
+    {
+      "id": "cost_divisor",
+      "file": "src/grid_dispatch/units.py",
+      "intent": "settlement cost rounding",
+      "status": "killed",
+      "exit_code": 1,
+      "tests_run": 55,
+      "duration_seconds": 0.098,
+      "killing_tests": [
+        "test_settlement_integer_floor_rounding_exact"
+      ]
+    },
+    {
+      "id": "carbon_divisor",
+      "file": "src/grid_dispatch/units.py",
+      "intent": "carbon accounting rounding",
+      "status": "killed",
+      "exit_code": 1,
+      "tests_run": 55,
+      "duration_seconds": 0.099,
+      "killing_tests": [
+        "test_carbon_cap_binds_and_curtailment_is_explicit",
+        "test_manual_valid_plan_passes"
+      ]
+    },
+    {
+      "id": "reserve_floor_dropped",
+      "file": "src/grid_dispatch/units.py",
+      "intent": "spinning reserve floor",
+      "status": "killed",
+      "exit_code": 1,
+      "tests_run": 55,
+      "duration_seconds": 0.101,
+      "killing_tests": [
+        "test_checker_names_reserve_violation",
+        "test_replay_rejects_soc_below_reserve_floor",
+        "test_reserve_floor_limits_discharge_and_records_curtailment",
+        "test_standard_day_respects_dr_reserve_and_ramp"
+      ]
+    },
+    {
+      "id": "reserve_floor_inverted",
+      "file": "src/grid_dispatch/units.py",
+      "intent": "reserve sign",
+      "status": "killed",
+      "exit_code": 1,
+      "tests_run": 55,
+      "duration_seconds": 0.098,
+      "killing_tests": [
+        "test_checker_names_reserve_violation",
+        "test_replay_rejects_soc_below_reserve_floor",
+        "test_reserve_floor_limits_discharge_and_records_curtailment",
+        "test_standard_day_respects_dr_reserve_and_ramp"
+      ]
+    },
+    {
+      "id": "full_day_length",
+      "file": "src/grid_dispatch/ingest.py",
+      "intent": "96 interval day",
+      "status": "killed",
+      "exit_code": 1,
+      "tests_run": 55,
+      "duration_seconds": 0.099,
+      "killing_tests": [
+        "test_normalize_accepts_full_day_and_rejects_95"
+      ]
+    },
+    {
+      "id": "duplicate_index_accepted",
+      "file": "src/grid_dispatch/ingest.py",
+      "intent": "duplicate index rejection",
+      "status": "killed",
+      "exit_code": 1,
+      "tests_run": 55,
+      "duration_seconds": 0.101,
+      "killing_tests": [
+        "test_normalize_rejects_duplicate_index"
+      ]
+    },
+    {
+      "id": "boolean_energy_accepted",
+      "file": "src/grid_dispatch/ingest.py",
+      "intent": "boolean is not energy",
+      "status": "killed",
+      "exit_code": 1,
+      "tests_run": 55,
+      "duration_seconds": 0.094,
+      "killing_tests": [
+        "test_normalize_rejects_boolean_energy"
+      ]
+    },
+    {
+      "id": "reserve_capacity_check",
+      "file": "src/grid_dispatch/ingest.py",
+      "intent": "reserve fits battery",
+      "status": "killed",
+      "exit_code": 1,
+      "tests_run": 55,
+      "duration_seconds": 0.072,
+      "killing_tests": [
+        "test_battery_covers_load_above_feeder_cap",
+        "test_carbon_cap_binds_and_curtailment_is_explicit",
+        "test_checker_names_carbon_cap_violation",
+        "test_checker_names_cost_and_carbon_value_violations",
+        "test_checker_names_discharge_limit",
+        "test_checker_names_dr_violation"
+      ]
+    },
+    {
+      "id": "dr_window_end_inclusive",
+      "file": "src/grid_dispatch/ingest.py",
+      "intent": "demand-response window bounds",
+      "status": "killed",
+      "exit_code": 1,
+      "tests_run": 55,
+      "duration_seconds": 0.107,
+      "killing_tests": [
+        "test_dr_window_caps_grid_and_names_reason"
+      ]
+    },
+    {
+      "id": "v1_carbon_cap_default",
+      "file": "src/grid_dispatch/ingest.py",
+      "intent": "v1 upgrade carbon default",
+      "status": "killed",
+      "exit_code": 1,
+      "tests_run": 55,
+      "duration_seconds": 0.13,
+      "killing_tests": [
+        "test_normalize_upgrades_v1_day_with_defaults"
+      ]
+    },
+    {
+      "id": "interval_sort_reversed",
+      "file": "src/grid_dispatch/ingest.py",
+      "intent": "interval ordering",
+      "status": "killed",
+      "exit_code": 1,
+      "tests_run": 55,
+      "duration_seconds": 0.114,
+      "killing_tests": [
+        "test_carbon_cap_binds_and_curtailment_is_explicit",
+        "test_checker_names_carbon_cap_violation",
+        "test_checker_names_cost_and_carbon_value_violations",
+        "test_checker_names_dr_violation",
+        "test_checker_names_energy_balance_violation",
+        "test_checker_names_feeder_violation"
+      ]
+    },
+    {
+      "id": "contiguous_index_check",
+      "file": "src/grid_dispatch/ingest.py",
+      "intent": "contiguous indices",
+      "status": "killed",
+      "exit_code": 1,
+      "tests_run": 55,
+      "duration_seconds": 0.077,
+      "killing_tests": [
+        "test_battery_covers_load_above_feeder_cap",
+        "test_carbon_cap_binds_and_curtailment_is_explicit",
+        "test_checker_names_carbon_cap_violation",
+        "test_checker_names_cost_and_carbon_value_violations",
+        "test_checker_names_discharge_limit",
+        "test_checker_names_dr_violation"
+      ]
+    },
+    {
+      "id": "planner_ignores_dr_cap",
+      "file": "src/grid_dispatch/planner.py",
+      "intent": "planner demand-response cap",
+      "status": "killed",
+      "exit_code": 1,
+      "tests_run": 55,
+      "duration_seconds": 0.1,
+      "killing_tests": [
+        "test_dr_window_caps_grid_and_names_reason",
+        "test_replan_after_forecast_revision_stays_valid",
+        "test_settlement_reconciles_standard_day",
+        "test_standard_day_plan_is_valid",
+        "test_standard_day_respects_dr_reserve_and_ramp"
+      ]
+    },
+    {
+      "id": "planner_ignores_carbon_ceiling",
+      "file": "src/grid_dispatch/planner.py",
+      "intent": "planner carbon ceiling",
+      "status": "killed",
+      "exit_code": 1,
+      "tests_run": 55,
+      "duration_seconds": 0.096,
+      "killing_tests": [
+        "test_carbon_cap_binds_and_curtailment_is_explicit"
+      ]
+    },
+    {
+      "id": "planner_discharge_ignores_floor",
+      "file": "src/grid_dispatch/planner.py",
+      "intent": "discharge reserve floor",
+      "status": "killed",
+      "exit_code": 1,
+      "tests_run": 55,
+      "duration_seconds": 0.097,
+      "killing_tests": [
+        "test_carbon_cap_binds_and_curtailment_is_explicit",
+        "test_infeasible_feeder_yields_records_not_invalid_plan",
+        "test_ramp_limit_holds_across_load_step",
+        "test_replan_after_forecast_revision_stays_valid",
+        "test_reserve_floor_limits_discharge_and_records_curtailment"
+      ]
+    },
+    {
+      "id": "planner_charge_ignores_capacity",
+      "file": "src/grid_dispatch/planner.py",
+      "intent": "charge capacity bound",
+      "status": "killed",
+      "exit_code": 1,
+      "tests_run": 55,
+      "duration_seconds": 0.102,
+      "killing_tests": [
+        "test_mild_day_needs_no_curtailment"
+      ]
+    },
+    {
+      "id": "curtailed_formula",
+      "file": "src/grid_dispatch/planner.py",
+      "intent": "curtailment arithmetic",
+      "status": "killed",
+      "exit_code": 1,
+      "tests_run": 55,
+      "duration_seconds": 0.096,
+      "killing_tests": [
+        "test_battery_covers_load_above_feeder_cap",
+        "test_carbon_cap_binds_and_curtailment_is_explicit",
+        "test_dr_window_caps_grid_and_names_reason",
+        "test_mild_day_needs_no_curtailment",
+        "test_ramp_limit_holds_across_load_step",
+        "test_replan_after_forecast_revision_stays_valid"
+      ]
+    },
+    {
+      "id": "spill_formula",
+      "file": "src/grid_dispatch/planner.py",
+      "intent": "spill arithmetic",
+      "status": "killed",
+      "exit_code": 1,
+      "tests_run": 55,
+      "duration_seconds": 0.096,
+      "killing_tests": [
+        "test_mild_day_needs_no_curtailment",
+        "test_replan_after_forecast_revision_stays_valid",
+        "test_solar_surplus_charges_battery_exactly"
+      ]
+    },
+    {
+      "id": "soc_update_sign",
+      "file": "src/grid_dispatch/planner.py",
+      "intent": "state of charge evolution",
+      "status": "killed",
+      "exit_code": 1,
+      "tests_run": 55,
+      "duration_seconds": 0.104,
+      "killing_tests": [
+        "test_battery_covers_load_above_feeder_cap",
+        "test_carbon_cap_binds_and_curtailment_is_explicit",
+        "test_dr_window_caps_grid_and_names_reason",
+        "test_mild_day_needs_no_curtailment",
+        "test_ramp_limit_holds_across_load_step",
+        "test_replan_after_forecast_revision_stays_valid"
+      ]
+    },
+    {
+      "id": "curtailment_records_suppressed",
+      "file": "src/grid_dispatch/planner.py",
+      "intent": "explicit curtailment records",
+      "status": "killed",
+      "exit_code": 1,
+      "tests_run": 55,
+      "duration_seconds": 0.103,
+      "killing_tests": [
+        "test_carbon_cap_binds_and_curtailment_is_explicit",
+        "test_dr_window_caps_grid_and_names_reason",
+        "test_infeasible_feeder_yields_records_not_invalid_plan",
+        "test_ramp_limit_holds_across_load_step",
+        "test_replan_after_forecast_revision_stays_valid",
+        "test_reserve_floor_limits_discharge_and_records_curtailment"
+      ]
+    },
+    {
+      "id": "replan_returns_stale",
+      "file": "src/grid_dispatch/planner.py",
+      "intent": "replan after revision",
+      "status": "killed",
+      "exit_code": 1,
+      "tests_run": 55,
+      "duration_seconds": 0.102,
+      "killing_tests": [
+        "test_replan_after_forecast_revision_stays_valid"
+      ]
+    },
+    {
+      "id": "checker_feeder_inverted",
+      "file": "src/grid_dispatch/checker.py",
+      "intent": "checker feeder cap",
+      "status": "killed",
+      "exit_code": 1,
+      "tests_run": 55,
+      "duration_seconds": 0.114,
+      "killing_tests": [
+        "test_carbon_cap_binds_and_curtailment_is_explicit",
+        "test_dr_window_caps_grid_and_names_reason",
+        "test_manual_valid_plan_passes",
+        "test_mild_day_needs_no_curtailment",
+        "test_normalize_upgrades_v1_day_with_defaults",
+        "test_ramp_limit_holds_across_load_step"
+      ]
+    },
+    {
+      "id": "checker_dr_inverted",
+      "file": "src/grid_dispatch/checker.py",
+      "intent": "checker demand-response cap",
+      "status": "killed",
+      "exit_code": 1,
+      "tests_run": 55,
+      "duration_seconds": 0.103,
+      "killing_tests": [
+        "test_checker_names_dr_violation",
+        "test_mild_day_needs_no_curtailment",
+        "test_settlement_refuses_dr_violating_plan"
+      ]
+    },
+    {
+      "id": "checker_ramp_relaxed",
+      "file": "src/grid_dispatch/checker.py",
+      "intent": "checker ramp limit",
+      "status": "killed",
+      "exit_code": 1,
+      "tests_run": 55,
+      "duration_seconds": 0.1,
+      "killing_tests": [
+        "test_checker_names_ramp_violation"
+      ]
+    },
+    {
+      "id": "checker_reserve_relaxed",
+      "file": "src/grid_dispatch/checker.py",
+      "intent": "checker reserve floor",
+      "status": "killed",
+      "exit_code": 1,
+      "tests_run": 55,
+      "duration_seconds": 0.111,
+      "killing_tests": [
+        "test_checker_names_reserve_violation"
+      ]
+    },
+    {
+      "id": "checker_soc_evolution_inverted",
+      "file": "src/grid_dispatch/checker.py",
+      "intent": "checker soc evolution",
+      "status": "killed",
+      "exit_code": 1,
+      "tests_run": 55,
+      "duration_seconds": 0.105,
+      "killing_tests": [
+        "test_battery_covers_load_above_feeder_cap",
+        "test_carbon_cap_binds_and_curtailment_is_explicit",
+        "test_dr_window_caps_grid_and_names_reason",
+        "test_infeasible_feeder_yields_records_not_invalid_plan",
+        "test_manual_valid_plan_passes",
+        "test_mild_day_needs_no_curtailment"
+      ]
+    },
+    {
+      "id": "checker_balance_inverted",
+      "file": "src/grid_dispatch/checker.py",
+      "intent": "checker energy balance",
+      "status": "killed",
+      "exit_code": 1,
+      "tests_run": 55,
+      "duration_seconds": 0.102,
+      "killing_tests": [
+        "test_battery_covers_load_above_feeder_cap",
+        "test_carbon_cap_binds_and_curtailment_is_explicit",
+        "test_dr_window_caps_grid_and_names_reason",
+        "test_infeasible_feeder_yields_records_not_invalid_plan",
+        "test_manual_valid_plan_passes",
+        "test_mild_day_needs_no_curtailment"
+      ]
+    },
+    {
+      "id": "checker_carbon_cap_inverted",
+      "file": "src/grid_dispatch/checker.py",
+      "intent": "checker carbon cap",
+      "status": "killed",
+      "exit_code": 1,
+      "tests_run": 55,
+      "duration_seconds": 0.104,
+      "killing_tests": [
+        "test_battery_covers_load_above_feeder_cap",
+        "test_checker_names_carbon_cap_violation",
+        "test_dr_window_caps_grid_and_names_reason",
+        "test_infeasible_feeder_yields_records_not_invalid_plan",
+        "test_manual_valid_plan_passes",
+        "test_mild_day_needs_no_curtailment"
+      ]
+    },
+    {
+      "id": "checker_totals_inverted",
+      "file": "src/grid_dispatch/checker.py",
+      "intent": "checker totals",
+      "status": "killed",
+      "exit_code": 1,
+      "tests_run": 55,
+      "duration_seconds": 0.103,
+      "killing_tests": [
+        "test_battery_covers_load_above_feeder_cap",
+        "test_carbon_cap_binds_and_curtailment_is_explicit",
+        "test_dr_window_caps_grid_and_names_reason",
+        "test_infeasible_feeder_yields_records_not_invalid_plan",
+        "test_manual_valid_plan_passes",
+        "test_mild_day_needs_no_curtailment"
+      ]
+    },
+    {
+      "id": "checker_curtailment_records_inverted",
+      "file": "src/grid_dispatch/checker.py",
+      "intent": "checker curtailment records",
+      "status": "killed",
+      "exit_code": 1,
+      "tests_run": 55,
+      "duration_seconds": 0.11,
+      "killing_tests": [
+        "test_battery_covers_load_above_feeder_cap",
+        "test_carbon_cap_binds_and_curtailment_is_explicit",
+        "test_checker_requires_curtailment_records",
+        "test_dr_window_caps_grid_and_names_reason",
+        "test_infeasible_feeder_yields_records_not_invalid_plan",
+        "test_manual_valid_plan_passes"
+      ]
+    },
+    {
+      "id": "checker_discharge_relaxed",
+      "file": "src/grid_dispatch/checker.py",
+      "intent": "checker discharge limit",
+      "status": "killed",
+      "exit_code": 1,
+      "tests_run": 55,
+      "duration_seconds": 0.103,
+      "killing_tests": [
+        "test_checker_names_discharge_limit"
+      ]
+    },
+    {
+      "id": "settlement_accepts_violations",
+      "file": "src/grid_dispatch/settlement.py",
+      "intent": "settlement refuses bad plans",
+      "status": "killed",
+      "exit_code": 1,
+      "tests_run": 55,
+      "duration_seconds": 0.111,
+      "killing_tests": [
+        "test_settlement_integer_floor_rounding_exact",
+        "test_settlement_reconciles_standard_day",
+        "test_settlement_refuses_dr_violating_plan"
+      ]
+    },
+    {
+      "id": "settlement_difference_inverted",
+      "file": "src/grid_dispatch/settlement.py",
+      "intent": "settlement reconciliation",
+      "status": "killed",
+      "exit_code": 1,
+      "tests_run": 55,
+      "duration_seconds": 0.098,
+      "killing_tests": [
+        "test_settlement_integer_floor_rounding_exact",
+        "test_settlement_reconciles_standard_day"
+      ]
+    },
+    {
+      "id": "settlement_balanced_false",
+      "file": "src/grid_dispatch/settlement.py",
+      "intent": "settlement balanced flag",
+      "status": "killed",
+      "exit_code": 1,
+      "tests_run": 55,
+      "duration_seconds": 0.098,
+      "killing_tests": [
+        "test_settlement_reconciles_standard_day"
+      ]
+    },
+    {
+      "id": "replay_accepts_future_schema",
+      "file": "src/grid_dispatch/replay.py",
+      "intent": "replay schema gate",
+      "status": "killed",
+      "exit_code": 1,
+      "tests_run": 55,
+      "duration_seconds": 0.11,
+      "killing_tests": [
+        "test_replay_rejects_unknown_schema_and_negatives"
+      ]
+    },
+    {
+      "id": "replay_reserve_relaxed",
+      "file": "src/grid_dispatch/replay.py",
+      "intent": "replay reserve floor",
+      "status": "killed",
+      "exit_code": 1,
+      "tests_run": 55,
+      "duration_seconds": 0.101,
+      "killing_tests": [
+        "test_replay_rejects_soc_below_reserve_floor"
+      ]
+    },
+    {
+      "id": "replay_settled_zeroed",
+      "file": "src/grid_dispatch/replay.py",
+      "intent": "replay preserves settled money",
+      "status": "killed",
+      "exit_code": 1,
+      "tests_run": 55,
+      "duration_seconds": 0.113,
+      "killing_tests": [
+        "test_replay_v1_checkpoint_under_v2"
+      ]
+    },
+    {
+      "id": "replay_carbon_default",
+      "file": "src/grid_dispatch/replay.py",
+      "intent": "replay v1 carbon default",
+      "status": "killed",
+      "exit_code": 1,
+      "tests_run": 55,
+      "duration_seconds": 0.096,
+      "killing_tests": [
+        "test_replay_v1_checkpoint_under_v2"
+      ]
+    },
+    {
+      "id": "fixture_dr_cap_removed",
+      "file": "src/grid_dispatch/fixtures.py",
+      "intent": "fixture demand-response cap",
+      "status": "killed",
+      "exit_code": 1,
+      "tests_run": 55,
+      "duration_seconds": 0.102,
+      "killing_tests": [
+        "test_fixture_has_dr_window_and_reserve"
+      ]
+    },
+    {
+      "id": "fixture_reserve_removed",
+      "file": "src/grid_dispatch/fixtures.py",
+      "intent": "fixture spinning reserve",
+      "status": "killed",
+      "exit_code": 1,
+      "tests_run": 55,
+      "duration_seconds": 0.102,
+      "killing_tests": [
+        "test_fixture_has_dr_window_and_reserve",
+        "test_replay_rejects_soc_below_reserve_floor",
+        "test_replay_v1_checkpoint_under_v2"
+      ]
+    }
+  ],
+  "total": 40,
+  "killed": 40,
+  "survived": [],
+  "errors": [],
+  "kill_rate": 1.0,
+  "runtime_seconds": 4.319,
+  "method": "semantic string mutants on the reference implementation, full unittest suite per mutant in a disposable copy"
+}

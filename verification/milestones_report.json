@@ -1,0 +1,36 @@
+{
+  "milestones": [
+    "M1",
+    "M2",
+    "M3",
+    "M4"
+  ],
+  "dag_acyclic": true,
+  "topological_order": [
+    "M1",
+    "M2",
+    "M3",
+    "M4"
+  ],
+  "checkpoints": [
+    "checkpoints/m1",
+    "checkpoints/m2",
+    "checkpoints/m3",
+    "checkpoints/m4"
+  ],
+  "trace_entries": 4,
+  "m1_v1_checkpoint_replay": {
+    "schema_version": 2,
+    "replayed_from_schema_version": 1,
+    "soc_wh": 14000,
+    "grid_wh": 4200,
+    "interval_index": 0,
+    "settled_milli": 0,
+    "dr_cap_wh": null,
+    "carbon_g": 0,
+    "reserve_wh": 3000
+  },
+  "replay_ok": true,
+  "problems": [],
+  "passed": true
+}

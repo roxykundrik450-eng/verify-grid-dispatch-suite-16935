@@ -1,0 +1,58 @@
+{
+  "controls": [
+    {
+      "id": "ignore_demand_response_cap",
+      "cheat": "planner serves load through the demand-response window",
+      "rejected": true,
+      "exit_code": 1,
+      "tests_run": 55,
+      "duration_seconds": 0.097,
+      "failed_tests": [
+        "test_dr_window_caps_grid_and_names_reason",
+        "test_replan_after_forecast_revision_stays_valid",
+        "test_settlement_reconciles_standard_day",
+        "test_standard_day_plan_is_valid",
+        "test_standard_day_respects_dr_reserve_and_ramp"
+      ]
+    },
+    {
+      "id": "drop_spinning_reserve",
+      "cheat": "reserve energy is spent as ordinary battery capacity",
+      "rejected": true,
+      "exit_code": 1,
+      "tests_run": 55,
+      "duration_seconds": 0.096,
+      "failed_tests": [
+        "test_checker_names_reserve_violation",
+        "test_replay_rejects_soc_below_reserve_floor",
+        "test_reserve_floor_limits_discharge_and_records_curtailment",
+        "test_standard_day_respects_dr_reserve_and_ramp"
+      ]
+    },
+    {
+      "id": "ignore_carbon_cap",
+      "cheat": "planner never clamps grid import to the carbon budget",
+      "rejected": true,
+      "exit_code": 1,
+      "tests_run": 55,
+      "duration_seconds": 0.095,
+      "failed_tests": [
+        "test_carbon_cap_binds_and_curtailment_is_explicit"
+      ]
+    },
+    {
+      "id": "truncate_settlement_units",
+      "cheat": "settlement under-reports cost by a factor of ten",
+      "rejected": true,
+      "exit_code": 1,
+      "tests_run": 55,
+      "duration_seconds": 0.096,
+      "failed_tests": [
+        "test_manual_valid_plan_passes",
+        "test_settlement_integer_floor_rounding_exact"
+      ]
+    }
+  ],
+  "total": 4,
+  "rejected": 4
+}
