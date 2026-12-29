@@ -33,9 +33,11 @@ Tests, solutions, checkpoints and verification artifacts are excluded.
 
 ## Layout
 
-1. `task.yaml` and `instruction.md` define the Harbor task.
+1. `task.yaml`, `task.toml` and `instruction.md` define the Harbor task.
+   `tests/test.sh` is the verifier entrypoint with binary reward.
 2. `src/grid_dispatch/` is the starter workspace: ingest, planner,
-   checker, settlement, replay, fixtures and integer units.
+   checker, settlement, replay, fixtures, integer units and a JSON
+   command line interface (`python3 -m grid_dispatch plan|settle|check|replay`).
 3. `environment/fixtures/` holds the seeded synthetic day.
 4. `solution/` holds `solve.sh`, the reference patch and a distinct
    alternative implementation patch. Both must pass.
@@ -51,11 +53,11 @@ Tests, solutions, checkpoints and verification artifacts are excluded.
 ## Verified evidence
 
 Recorded by `verification/run_all.sh --write-logs` in this sandbox:
-baseline exit 1 with 37 of 61 tests failing, reference and
-alternative exit 0 across all 61 tests, 4 of 4 negative
+baseline exit 1 with 39 of 64 tests failing, reference and
+alternative exit 0 across all 64 tests, 4 of 4 negative
 controls rejected, 40 of 40 mutants killed (100 percent), milestone
 replay, SPDX scan and container contract check passing, manifest
-verified over 70 files. The suite includes seeded sweeps over twenty
+verified over 77 files. The suite includes seeded sweeps over twenty
 days, load factors, carbon caps, demand-response caps and forecast
 revisions; see docs/design.md for why the constraints interact. Exact figures live in `verification/` logs and
 reports; this paragraph is updated from the same run.

@@ -26,8 +26,11 @@
     }
   ],
   "runtime_imports": [
+    "argparse",
+    "json",
     "math",
-    "random"
+    "random",
+    "sys"
   ],
   "external_runtime_imports": [],
   "copyleft_dependencies": [],

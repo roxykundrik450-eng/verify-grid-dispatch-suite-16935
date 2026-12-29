@@ -7,7 +7,10 @@ and the alternative implementation.
 """
 
 import copy
+import json
 import os
+import subprocess
+import tempfile
 import sys
 import unittest
 
@@ -560,6 +563,70 @@ class SweepTests(unittest.TestCase):
         self.assertEqual(11000, again["soc_wh"])
         self.assertEqual(41230, again["settled_milli"])
         self.assertEqual(upgraded["carbon_g"], again["carbon_g"])
+
+
+class CliTests(unittest.TestCase):
+    """The command line entrypoint is part of the shipped workspace."""
+
+    def run_cli(self, *argv):
+        root = os.path.abspath(os.path.join(
+            os.path.dirname(__file__), ".."))
+        env = dict(os.environ)
+        env["PYTHONPATH"] = os.path.join(root, "src")
+        return subprocess.run(
+            [sys.executable, "-m", "grid_dispatch"] + list(argv),
+            cwd=root, env=env, capture_output=True, text=True)
+
+    def test_cli_plan_totals_for_seeded_day(self):
+        result = self.run_cli(
+            "plan", "environment/fixtures/day_seed_16935.json",
+            "--totals-only")
+        self.assertEqual(0, result.returncode, result.stderr)
+        totals = json.loads(result.stdout)
+        self.assertEqual(0, totals["curtailed_wh"])
+        self.assertLessEqual(totals["carbon_g"], 205000)
+        self.assertGreater(totals["grid_wh"], 300000)
+
+    def test_cli_check_accepts_reference_plan_and_rejects_tampered(self):
+        day = generate_day()
+        plan = plan_day(day)
+        with tempfile.TemporaryDirectory() as tmp:
+            day_path = os.path.join(tmp, "day.json")
+            plan_path = os.path.join(tmp, "plan.json")
+            with open(day_path, "w", encoding="utf-8") as handle:
+                json.dump(day, handle)
+            with open(plan_path, "w", encoding="utf-8") as handle:
+                json.dump(plan, handle)
+            ok = self.run_cli("check", day_path, plan_path)
+            self.assertEqual(0, ok.returncode, ok.stderr)
+            self.assertTrue(json.loads(ok.stdout)["valid"])
+            plan["intervals"][72]["grid_wh"] = 8200
+            with open(plan_path, "w", encoding="utf-8") as handle:
+                json.dump(plan, handle)
+            bad = self.run_cli("check", day_path, plan_path)
+            self.assertEqual(1, bad.returncode)
+            self.assertFalse(json.loads(bad.stdout)["valid"])
+
+    def test_cli_settle_and_replay_roundtrip(self):
+        day = generate_day()
+        plan = plan_day(day)
+        with tempfile.TemporaryDirectory() as tmp:
+            day_path = os.path.join(tmp, "day.json")
+            plan_path = os.path.join(tmp, "plan.json")
+            with open(day_path, "w", encoding="utf-8") as handle:
+                json.dump(day, handle)
+            with open(plan_path, "w", encoding="utf-8") as handle:
+                json.dump(plan, handle)
+            settled = self.run_cli("settle", day_path, plan_path)
+            self.assertEqual(0, settled.returncode, settled.stderr)
+            self.assertTrue(json.loads(settled.stdout)["balanced"])
+        replayed = self.run_cli(
+            "replay", "examples/checkpoint_v1.json",
+            "environment/fixtures/day_seed_16935.json")
+        self.assertEqual(0, replayed.returncode, replayed.stderr)
+        payload = json.loads(replayed.stdout)
+        self.assertEqual(2, payload["schema_version"])
+        self.assertEqual(41230, payload["settled_milli"])
 
 
 if __name__ == "__main__":

@@ -11,4 +11,4 @@ COPY environment/fixtures/ /app/fixtures/
 COPY instruction.md /app/instruction.md
 COPY task.yaml /app/task.yaml
 ENV PYTHONPATH=/app/src
-CMD ["python3", "-c", "from grid_dispatch import generate_day, plan_day; print(plan_day(generate_day())['totals'])"]
+CMD ["python3", "-m", "grid_dispatch", "plan", "/app/fixtures/day_seed_16935.json", "--totals-only"]

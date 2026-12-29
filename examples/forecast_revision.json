@@ -1,0 +1,6 @@
+{
+  "description": "Evening load revision applied before replanning: add load_delta_wh to every interval in the half-open range, then call replan. The replanned result must stay valid and replanning it again must return the identical plan.",
+  "load_delta_wh": 700,
+  "from_interval": 56,
+  "to_interval": 88
+}

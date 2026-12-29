@@ -10,4 +10,4 @@ services:
     network_mode: none
     cpus: 2.0
     mem_limit: 4g
-    command: ["python3", "-c", "from grid_dispatch import generate_day, plan_day; print(plan_day(generate_day())['totals'])"]
+    command: ["python3", "-m", "grid_dispatch", "plan", "/app/fixtures/day_seed_16935.json", "--totals-only"]

@@ -1,0 +1,39 @@
+# Harbor task descriptor, mirroring task.yaml for TOML based tooling.
+version = "1.0"
+
+[metadata]
+name = "verify-grid-dispatch-suite"
+description = "Evolve a day-ahead microgrid dispatcher when a demand-response event and a carbon cap arrive mid-horizon."
+category = "cross-module-evolution"
+domain = "energy-dispatch"
+difficulty = "hard"
+license = "MIT"
+
+[environment]
+dockerfile = "Dockerfile"
+compose_file = "docker-compose.yml"
+base_image = "python:3.12.8-slim-bookworm"
+cpus = 2
+memory_mb = 4096
+network = "none-at-runtime"
+solve_workspace = "/app"
+
+[agent]
+timeout_seconds = 14400
+instruction = "instruction.md"
+starter = "src/grid_dispatch"
+
+[verifier]
+timeout_seconds = 900
+command = "python3 -m unittest discover -s tests -v"
+entrypoint = "tests/test.sh"
+
+[solution]
+entrypoint = "solution/solve.sh"
+reference_patch = "solution/reference.patch"
+alternative_patch = "solution/alt_impl.patch"
+
+[milestones]
+dag = "milestones/DAG.json"
+trace = "milestones/trace.jsonl"
+checkpoints = ["checkpoints/m1", "checkpoints/m2", "checkpoints/m3", "checkpoints/m4"]
