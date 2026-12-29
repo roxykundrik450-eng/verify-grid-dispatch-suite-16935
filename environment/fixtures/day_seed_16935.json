@@ -1,0 +1,789 @@
+{
+  "schema_version": 2,
+  "seed": 16935,
+  "config": {
+    "battery_capacity_wh": 24000,
+    "min_soc_wh": 2000,
+    "reserve_wh": 3000,
+    "initial_soc_wh": 14000,
+    "max_charge_wh": 3200,
+    "max_discharge_wh": 3200,
+    "feeder_cap_wh": 8200,
+    "ramp_wh": 2600,
+    "initial_grid_wh": 4200,
+    "carbon_cap_g": 205000,
+    "dr_start": 72,
+    "dr_end": 78,
+    "dr_cap_wh": 4600
+  },
+  "intervals": [
+    {
+      "index": 0,
+      "load_wh": 4227,
+      "solar_wh": 0,
+      "price_milli_per_kwh": 110,
+      "carbon_g_per_kwh": 415,
+      "dr_cap_wh": null
+    },
+    {
+      "index": 1,
+      "load_wh": 4504,
+      "solar_wh": 0,
+      "price_milli_per_kwh": 116,
+      "carbon_g_per_kwh": 386,
+      "dr_cap_wh": null
+    },
+    {
+      "index": 2,
+      "load_wh": 4410,
+      "solar_wh": 0,
+      "price_milli_per_kwh": 99,
+      "carbon_g_per_kwh": 389,
+      "dr_cap_wh": null
+    },
+    {
+      "index": 3,
+      "load_wh": 4210,
+      "solar_wh": 0,
+      "price_milli_per_kwh": 116,
+      "carbon_g_per_kwh": 422,
+      "dr_cap_wh": null
+    },
+    {
+      "index": 4,
+      "load_wh": 3989,
+      "solar_wh": 0,
+      "price_milli_per_kwh": 117,
+      "carbon_g_per_kwh": 406,
+      "dr_cap_wh": null
+    },
+    {
+      "index": 5,
+      "load_wh": 3966,
+      "solar_wh": 0,
+      "price_milli_per_kwh": 111,
+      "carbon_g_per_kwh": 412,
+      "dr_cap_wh": null
+    },
+    {
+      "index": 6,
+      "load_wh": 4006,
+      "solar_wh": 0,
+      "price_milli_per_kwh": 101,
+      "carbon_g_per_kwh": 425,
+      "dr_cap_wh": null
+    },
+    {
+      "index": 7,
+      "load_wh": 3939,
+      "solar_wh": 0,
+      "price_milli_per_kwh": 100,
+      "carbon_g_per_kwh": 424,
+      "dr_cap_wh": null
+    },
+    {
+      "index": 8,
+      "load_wh": 3906,
+      "solar_wh": 0,
+      "price_milli_per_kwh": 103,
+      "carbon_g_per_kwh": 393,
+      "dr_cap_wh": null
+    },
+    {
+      "index": 9,
+      "load_wh": 4064,
+      "solar_wh": 0,
+      "price_milli_per_kwh": 108,
+      "carbon_g_per_kwh": 413,
+      "dr_cap_wh": null
+    },
+    {
+      "index": 10,
+      "load_wh": 3829,
+      "solar_wh": 0,
+      "price_milli_per_kwh": 114,
+      "carbon_g_per_kwh": 387,
+      "dr_cap_wh": null
+    },
+    {
+      "index": 11,
+      "load_wh": 3956,
+      "solar_wh": 0,
+      "price_milli_per_kwh": 103,
+      "carbon_g_per_kwh": 410,
+      "dr_cap_wh": null
+    },
+    {
+      "index": 12,
+      "load_wh": 3942,
+      "solar_wh": 0,
+      "price_milli_per_kwh": 115,
+      "carbon_g_per_kwh": 382,
+      "dr_cap_wh": null
+    },
+    {
+      "index": 13,
+      "load_wh": 3796,
+      "solar_wh": 0,
+      "price_milli_per_kwh": 117,
+      "carbon_g_per_kwh": 380,
+      "dr_cap_wh": null
+    },
+    {
+      "index": 14,
+      "load_wh": 3945,
+      "solar_wh": 0,
+      "price_milli_per_kwh": 97,
+      "carbon_g_per_kwh": 425,
+      "dr_cap_wh": null
+    },
+    {
+      "index": 15,
+      "load_wh": 3926,
+      "solar_wh": 0,
+      "price_milli_per_kwh": 106,
+      "carbon_g_per_kwh": 414,
+      "dr_cap_wh": null
+    },
+    {
+      "index": 16,
+      "load_wh": 4083,
+      "solar_wh": 0,
+      "price_milli_per_kwh": 97,
+      "carbon_g_per_kwh": 382,
+      "dr_cap_wh": null
+    },
+    {
+      "index": 17,
+      "load_wh": 4120,
+      "solar_wh": 0,
+      "price_milli_per_kwh": 104,
+      "carbon_g_per_kwh": 421,
+      "dr_cap_wh": null
+    },
+    {
+      "index": 18,
+      "load_wh": 3995,
+      "solar_wh": 0,
+      "price_milli_per_kwh": 115,
+      "carbon_g_per_kwh": 390,
+      "dr_cap_wh": null
+    },
+    {
+      "index": 19,
+      "load_wh": 4172,
+      "solar_wh": 0,
+      "price_milli_per_kwh": 102,
+      "carbon_g_per_kwh": 384,
+      "dr_cap_wh": null
+    },
+    {
+      "index": 20,
+      "load_wh": 4428,
+      "solar_wh": 0,
+      "price_milli_per_kwh": 113,
+      "carbon_g_per_kwh": 395,
+      "dr_cap_wh": null
+    },
+    {
+      "index": 21,
+      "load_wh": 4351,
+      "solar_wh": 0,
+      "price_milli_per_kwh": 97,
+      "carbon_g_per_kwh": 396,
+      "dr_cap_wh": null
+    },
+    {
+      "index": 22,
+      "load_wh": 4648,
+      "solar_wh": 0,
+      "price_milli_per_kwh": 110,
+      "carbon_g_per_kwh": 424,
+      "dr_cap_wh": null
+    },
+    {
+      "index": 23,
+      "load_wh": 4461,
+      "solar_wh": 0,
+      "price_milli_per_kwh": 109,
+      "carbon_g_per_kwh": 392,
+      "dr_cap_wh": null
+    },
+    {
+      "index": 24,
+      "load_wh": 5160,
+      "solar_wh": 0,
+      "price_milli_per_kwh": 181,
+      "carbon_g_per_kwh": 416,
+      "dr_cap_wh": null
+    },
+    {
+      "index": 25,
+      "load_wh": 5073,
+      "solar_wh": 482,
+      "price_milli_per_kwh": 193,
+      "carbon_g_per_kwh": 414,
+      "dr_cap_wh": null
+    },
+    {
+      "index": 26,
+      "load_wh": 5040,
+      "solar_wh": 485,
+      "price_milli_per_kwh": 188,
+      "carbon_g_per_kwh": 419,
+      "dr_cap_wh": null
+    },
+    {
+      "index": 27,
+      "load_wh": 5203,
+      "solar_wh": 1000,
+      "price_milli_per_kwh": 193,
+      "carbon_g_per_kwh": 394,
+      "dr_cap_wh": null
+    },
+    {
+      "index": 28,
+      "load_wh": 5661,
+      "solar_wh": 1203,
+      "price_milli_per_kwh": 181,
+      "carbon_g_per_kwh": 418,
+      "dr_cap_wh": null
+    },
+    {
+      "index": 29,
+      "load_wh": 5920,
+      "solar_wh": 1539,
+      "price_milli_per_kwh": 184,
+      "carbon_g_per_kwh": 423,
+      "dr_cap_wh": null
+    },
+    {
+      "index": 30,
+      "load_wh": 5966,
+      "solar_wh": 1899,
+      "price_milli_per_kwh": 199,
+      "carbon_g_per_kwh": 424,
+      "dr_cap_wh": null
+    },
+    {
+      "index": 31,
+      "load_wh": 6009,
+      "solar_wh": 2013,
+      "price_milli_per_kwh": 185,
+      "carbon_g_per_kwh": 396,
+      "dr_cap_wh": null
+    },
+    {
+      "index": 32,
+      "load_wh": 6193,
+      "solar_wh": 2440,
+      "price_milli_per_kwh": 194,
+      "carbon_g_per_kwh": 410,
+      "dr_cap_wh": null
+    },
+    {
+      "index": 33,
+      "load_wh": 6013,
+      "solar_wh": 2483,
+      "price_milli_per_kwh": 208,
+      "carbon_g_per_kwh": 387,
+      "dr_cap_wh": null
+    },
+    {
+      "index": 34,
+      "load_wh": 6222,
+      "solar_wh": 2850,
+      "price_milli_per_kwh": 191,
+      "carbon_g_per_kwh": 388,
+      "dr_cap_wh": null
+    },
+    {
+      "index": 35,
+      "load_wh": 6221,
+      "solar_wh": 3189,
+      "price_milli_per_kwh": 178,
+      "carbon_g_per_kwh": 402,
+      "dr_cap_wh": null
+    },
+    {
+      "index": 36,
+      "load_wh": 6501,
+      "solar_wh": 3320,
+      "price_milli_per_kwh": 197,
+      "carbon_g_per_kwh": 412,
+      "dr_cap_wh": null
+    },
+    {
+      "index": 37,
+      "load_wh": 6170,
+      "solar_wh": 3775,
+      "price_milli_per_kwh": 200,
+      "carbon_g_per_kwh": 379,
+      "dr_cap_wh": null
+    },
+    {
+      "index": 38,
+      "load_wh": 6339,
+      "solar_wh": 3772,
+      "price_milli_per_kwh": 200,
+      "carbon_g_per_kwh": 414,
+      "dr_cap_wh": null
+    },
+    {
+      "index": 39,
+      "load_wh": 6434,
+      "solar_wh": 4133,
+      "price_milli_per_kwh": 180,
+      "carbon_g_per_kwh": 419,
+      "dr_cap_wh": null
+    },
+    {
+      "index": 40,
+      "load_wh": 6562,
+      "solar_wh": 4178,
+      "price_milli_per_kwh": 157,
+      "carbon_g_per_kwh": 375,
+      "dr_cap_wh": null
+    },
+    {
+      "index": 41,
+      "load_wh": 6257,
+      "solar_wh": 4267,
+      "price_milli_per_kwh": 155,
+      "carbon_g_per_kwh": 396,
+      "dr_cap_wh": null
+    },
+    {
+      "index": 42,
+      "load_wh": 6619,
+      "solar_wh": 4719,
+      "price_milli_per_kwh": 159,
+      "carbon_g_per_kwh": 395,
+      "dr_cap_wh": null
+    },
+    {
+      "index": 43,
+      "load_wh": 6193,
+      "solar_wh": 4804,
+      "price_milli_per_kwh": 157,
+      "carbon_g_per_kwh": 400,
+      "dr_cap_wh": null
+    },
+    {
+      "index": 44,
+      "load_wh": 6336,
+      "solar_wh": 4816,
+      "price_milli_per_kwh": 150,
+      "carbon_g_per_kwh": 416,
+      "dr_cap_wh": null
+    },
+    {
+      "index": 45,
+      "load_wh": 6686,
+      "solar_wh": 4924,
+      "price_milli_per_kwh": 156,
+      "carbon_g_per_kwh": 382,
+      "dr_cap_wh": null
+    },
+    {
+      "index": 46,
+      "load_wh": 6665,
+      "solar_wh": 5258,
+      "price_milli_per_kwh": 150,
+      "carbon_g_per_kwh": 425,
+      "dr_cap_wh": null
+    },
+    {
+      "index": 47,
+      "load_wh": 6332,
+      "solar_wh": 5326,
+      "price_milli_per_kwh": 152,
+      "carbon_g_per_kwh": 414,
+      "dr_cap_wh": null
+    },
+    {
+      "index": 48,
+      "load_wh": 6724,
+      "solar_wh": 5287,
+      "price_milli_per_kwh": 164,
+      "carbon_g_per_kwh": 385,
+      "dr_cap_wh": null
+    },
+    {
+      "index": 49,
+      "load_wh": 6421,
+      "solar_wh": 5233,
+      "price_milli_per_kwh": 161,
+      "carbon_g_per_kwh": 409,
+      "dr_cap_wh": null
+    },
+    {
+      "index": 50,
+      "load_wh": 6799,
+      "solar_wh": 5308,
+      "price_milli_per_kwh": 141,
+      "carbon_g_per_kwh": 413,
+      "dr_cap_wh": null
+    },
+    {
+      "index": 51,
+      "load_wh": 6536,
+      "solar_wh": 5281,
+      "price_milli_per_kwh": 159,
+      "carbon_g_per_kwh": 384,
+      "dr_cap_wh": null
+    },
+    {
+      "index": 52,
+      "load_wh": 6402,
+      "solar_wh": 5412,
+      "price_milli_per_kwh": 158,
+      "carbon_g_per_kwh": 421,
+      "dr_cap_wh": null
+    },
+    {
+      "index": 53,
+      "load_wh": 6472,
+      "solar_wh": 5453,
+      "price_milli_per_kwh": 145,
+      "carbon_g_per_kwh": 385,
+      "dr_cap_wh": null
+    },
+    {
+      "index": 54,
+      "load_wh": 6340,
+      "solar_wh": 5344,
+      "price_milli_per_kwh": 147,
+      "carbon_g_per_kwh": 383,
+      "dr_cap_wh": null
+    },
+    {
+      "index": 55,
+      "load_wh": 6623,
+      "solar_wh": 5358,
+      "price_milli_per_kwh": 154,
+      "carbon_g_per_kwh": 409,
+      "dr_cap_wh": null
+    },
+    {
+      "index": 56,
+      "load_wh": 6254,
+      "solar_wh": 5298,
+      "price_milli_per_kwh": 160,
+      "carbon_g_per_kwh": 388,
+      "dr_cap_wh": null
+    },
+    {
+      "index": 57,
+      "load_wh": 6485,
+      "solar_wh": 5021,
+      "price_milli_per_kwh": 159,
+      "carbon_g_per_kwh": 379,
+      "dr_cap_wh": null
+    },
+    {
+      "index": 58,
+      "load_wh": 6344,
+      "solar_wh": 5073,
+      "price_milli_per_kwh": 152,
+      "carbon_g_per_kwh": 413,
+      "dr_cap_wh": null
+    },
+    {
+      "index": 59,
+      "load_wh": 6427,
+      "solar_wh": 5001,
+      "price_milli_per_kwh": 161,
+      "carbon_g_per_kwh": 391,
+      "dr_cap_wh": null
+    },
+    {
+      "index": 60,
+      "load_wh": 6152,
+      "solar_wh": 4858,
+      "price_milli_per_kwh": 141,
+      "carbon_g_per_kwh": 409,
+      "dr_cap_wh": null
+    },
+    {
+      "index": 61,
+      "load_wh": 6120,
+      "solar_wh": 4636,
+      "price_milli_per_kwh": 144,
+      "carbon_g_per_kwh": 411,
+      "dr_cap_wh": null
+    },
+    {
+      "index": 62,
+      "load_wh": 6456,
+      "solar_wh": 4709,
+      "price_milli_per_kwh": 157,
+      "carbon_g_per_kwh": 378,
+      "dr_cap_wh": null
+    },
+    {
+      "index": 63,
+      "load_wh": 6297,
+      "solar_wh": 4560,
+      "price_milli_per_kwh": 146,
+      "carbon_g_per_kwh": 410,
+      "dr_cap_wh": null
+    },
+    {
+      "index": 64,
+      "load_wh": 6286,
+      "solar_wh": 4088,
+      "price_milli_per_kwh": 205,
+      "carbon_g_per_kwh": 377,
+      "dr_cap_wh": null
+    },
+    {
+      "index": 65,
+      "load_wh": 6482,
+      "solar_wh": 4078,
+      "price_milli_per_kwh": 186,
+      "carbon_g_per_kwh": 392,
+      "dr_cap_wh": null
+    },
+    {
+      "index": 66,
+      "load_wh": 6573,
+      "solar_wh": 3688,
+      "price_milli_per_kwh": 189,
+      "carbon_g_per_kwh": 384,
+      "dr_cap_wh": null
+    },
+    {
+      "index": 67,
+      "load_wh": 6450,
+      "solar_wh": 3459,
+      "price_milli_per_kwh": 206,
+      "carbon_g_per_kwh": 382,
+      "dr_cap_wh": null
+    },
+    {
+      "index": 68,
+      "load_wh": 6732,
+      "solar_wh": 3228,
+      "price_milli_per_kwh": 290,
+      "carbon_g_per_kwh": 489,
+      "dr_cap_wh": null
+    },
+    {
+      "index": 69,
+      "load_wh": 6698,
+      "solar_wh": 3015,
+      "price_milli_per_kwh": 282,
+      "carbon_g_per_kwh": 506,
+      "dr_cap_wh": null
+    },
+    {
+      "index": 70,
+      "load_wh": 6692,
+      "solar_wh": 2914,
+      "price_milli_per_kwh": 288,
+      "carbon_g_per_kwh": 481,
+      "dr_cap_wh": null
+    },
+    {
+      "index": 71,
+      "load_wh": 7005,
+      "solar_wh": 2678,
+      "price_milli_per_kwh": 275,
+      "carbon_g_per_kwh": 500,
+      "dr_cap_wh": null
+    },
+    {
+      "index": 72,
+      "load_wh": 7321,
+      "solar_wh": 2228,
+      "price_milli_per_kwh": 274,
+      "carbon_g_per_kwh": 499,
+      "dr_cap_wh": null
+    },
+    {
+      "index": 73,
+      "load_wh": 7444,
+      "solar_wh": 2123,
+      "price_milli_per_kwh": 305,
+      "carbon_g_per_kwh": 469,
+      "dr_cap_wh": null
+    },
+    {
+      "index": 74,
+      "load_wh": 7551,
+      "solar_wh": 1718,
+      "price_milli_per_kwh": 299,
+      "carbon_g_per_kwh": 470,
+      "dr_cap_wh": null
+    },
+    {
+      "index": 75,
+      "load_wh": 7512,
+      "solar_wh": 1472,
+      "price_milli_per_kwh": 298,
+      "carbon_g_per_kwh": 501,
+      "dr_cap_wh": null
+    },
+    {
+      "index": 76,
+      "load_wh": 7575,
+      "solar_wh": 1229,
+      "price_milli_per_kwh": 284,
+      "carbon_g_per_kwh": 487,
+      "dr_cap_wh": null
+    },
+    {
+      "index": 77,
+      "load_wh": 7566,
+      "solar_wh": 950,
+      "price_milli_per_kwh": 302,
+      "carbon_g_per_kwh": 468,
+      "dr_cap_wh": null
+    },
+    {
+      "index": 78,
+      "load_wh": 7457,
+      "solar_wh": 654,
+      "price_milli_per_kwh": 270,
+      "carbon_g_per_kwh": 471,
+      "dr_cap_wh": null
+    },
+    {
+      "index": 79,
+      "load_wh": 7541,
+      "solar_wh": 135,
+      "price_milli_per_kwh": 303,
+      "carbon_g_per_kwh": 513,
+      "dr_cap_wh": null
+    },
+    {
+      "index": 80,
+      "load_wh": 7094,
+      "solar_wh": 0,
+      "price_milli_per_kwh": 309,
+      "carbon_g_per_kwh": 470,
+      "dr_cap_wh": null
+    },
+    {
+      "index": 81,
+      "load_wh": 7187,
+      "solar_wh": 0,
+      "price_milli_per_kwh": 286,
+      "carbon_g_per_kwh": 472,
+      "dr_cap_wh": null
+    },
+    {
+      "index": 82,
+      "load_wh": 7402,
+      "solar_wh": 0,
+      "price_milli_per_kwh": 303,
+      "carbon_g_per_kwh": 511,
+      "dr_cap_wh": null
+    },
+    {
+      "index": 83,
+      "load_wh": 7109,
+      "solar_wh": 0,
+      "price_milli_per_kwh": 293,
+      "carbon_g_per_kwh": 500,
+      "dr_cap_wh": null
+    },
+    {
+      "index": 84,
+      "load_wh": 6218,
+      "solar_wh": 0,
+      "price_milli_per_kwh": 193,
+      "carbon_g_per_kwh": 389,
+      "dr_cap_wh": null
+    },
+    {
+      "index": 85,
+      "load_wh": 6610,
+      "solar_wh": 0,
+      "price_milli_per_kwh": 204,
+      "carbon_g_per_kwh": 382,
+      "dr_cap_wh": null
+    },
+    {
+      "index": 86,
+      "load_wh": 6282,
+      "solar_wh": 0,
+      "price_milli_per_kwh": 206,
+      "carbon_g_per_kwh": 404,
+      "dr_cap_wh": null
+    },
+    {
+      "index": 87,
+      "load_wh": 6222,
+      "solar_wh": 0,
+      "price_milli_per_kwh": 187,
+      "carbon_g_per_kwh": 401,
+      "dr_cap_wh": null
+    },
+    {
+      "index": 88,
+      "load_wh": 5710,
+      "solar_wh": 0,
+      "price_milli_per_kwh": 203,
+      "carbon_g_per_kwh": 414,
+      "dr_cap_wh": null
+    },
+    {
+      "index": 89,
+      "load_wh": 5608,
+      "solar_wh": 0,
+      "price_milli_per_kwh": 181,
+      "carbon_g_per_kwh": 394,
+      "dr_cap_wh": null
+    },
+    {
+      "index": 90,
+      "load_wh": 5635,
+      "solar_wh": 0,
+      "price_milli_per_kwh": 184,
+      "carbon_g_per_kwh": 385,
+      "dr_cap_wh": null
+    },
+    {
+      "index": 91,
+      "load_wh": 5345,
+      "solar_wh": 0,
+      "price_milli_per_kwh": 206,
+      "carbon_g_per_kwh": 398,
+      "dr_cap_wh": null
+    },
+    {
+      "index": 92,
+      "load_wh": 4926,
+      "solar_wh": 0,
+      "price_milli_per_kwh": 205,
+      "carbon_g_per_kwh": 424,
+      "dr_cap_wh": null
+    },
+    {
+      "index": 93,
+      "load_wh": 4890,
+      "solar_wh": 0,
+      "price_milli_per_kwh": 190,
+      "carbon_g_per_kwh": 384,
+      "dr_cap_wh": null
+    },
+    {
+      "index": 94,
+      "load_wh": 4969,
+      "solar_wh": 0,
+      "price_milli_per_kwh": 179,
+      "carbon_g_per_kwh": 425,
+      "dr_cap_wh": null
+    },
+    {
+      "index": 95,
+      "load_wh": 4724,
+      "solar_wh": 0,
+      "price_milli_per_kwh": 183,
+      "carbon_g_per_kwh": 386,
+      "dr_cap_wh": null
+    }
+  ]
+}

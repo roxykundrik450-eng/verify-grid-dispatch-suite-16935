@@ -1,0 +1,52 @@
+{
+  "milestones": [
+    {
+      "id": "M1",
+      "title": "Seeded fixtures, schema v1 modules and constraint checker",
+      "depends_on": [],
+      "checkpoint": "checkpoints/m1",
+      "estimate_hours": 12
+    },
+    {
+      "id": "M2",
+      "title": "Schema v2 evolution, planner changes and idempotent replan",
+      "depends_on": [
+        "M1"
+      ],
+      "checkpoint": "checkpoints/m2",
+      "estimate_hours": 16
+    },
+    {
+      "id": "M3",
+      "title": "Settlement, checkpoint replay and full behavior suite",
+      "depends_on": [
+        "M2"
+      ],
+      "checkpoint": "checkpoints/m3",
+      "estimate_hours": 14
+    },
+    {
+      "id": "M4",
+      "title": "Mutation run, model trial, anti-cheat audit and packaging",
+      "depends_on": [
+        "M3"
+      ],
+      "checkpoint": "checkpoints/m4",
+      "estimate_hours": 10
+    }
+  ],
+  "edges": [
+    [
+      "M1",
+      "M2"
+    ],
+    [
+      "M2",
+      "M3"
+    ],
+    [
+      "M3",
+      "M4"
+    ]
+  ]
+}

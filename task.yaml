@@ -1,0 +1,57 @@
+name: verify-grid-dispatch-suite
+version: "1.0.0"
+description: >-
+  Evolve a day-ahead microgrid dispatcher when a demand-response event
+  and a carbon cap arrive mid-horizon, without breaking battery reserve,
+  ramp, feeder, checkpoint replay or settlement rules.
+category: cross-module-evolution
+domain: energy-dispatch
+difficulty: hard
+author: verify-grid-dispatch-suite contributors
+license: MIT
+environment:
+  dockerfile: Dockerfile
+  compose_file: docker-compose.yml
+  base_image: python:3.12.8-slim-bookworm
+  cpus: 2
+  memory_mb: 4096
+  network: none-at-runtime
+  solve_workspace: /app
+  isolated_from:
+    - /tests
+    - /solution
+    - /checkpoints
+    - /verification
+instruction: instruction.md
+starter: src/grid_dispatch
+solution:
+  entrypoint: solution/solve.sh
+  reference_patch: solution/reference.patch
+  alternative_patch: solution/alt_impl.patch
+tests:
+  command: python3 -m unittest discover -s tests -v
+  behavior_suite: tests/test_dispatch_behaviors.py
+  anti_cheat_suite: tests/test_anti_cheat.py
+verification:
+  entrypoint: verification/run_all.sh
+  manifest: verification/SHA256SUMS
+  mutation_report: verification/mutation_report.json
+milestones:
+  dag: milestones/DAG.json
+  trace: milestones/trace.jsonl
+  checkpoints:
+    - checkpoints/m1
+    - checkpoints/m2
+    - checkpoints/m3
+    - checkpoints/m4
+acceptance_criteria:
+  - Harbor task environment with instructions, reproducible offline
+    environment, reference solution and grading tests.
+  - Reference solution passes grading; empty submission fails.
+  - Tests validated by mutation testing with a recorded report.
+  - Milestone breakdown, dependency graph and per-milestone checkpoints.
+  - One model trial and anti-cheating audit recorded before delivery.
+  - Source and licensing statement with AI training and evaluation grant.
+timeouts:
+  agent_seconds: 14400
+  verifier_seconds: 900

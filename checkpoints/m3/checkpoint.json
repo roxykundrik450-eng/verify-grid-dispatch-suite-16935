@@ -1,0 +1,13 @@
+{
+  "milestone_id": "M3",
+  "schema_version": 2,
+  "soc_wh": 5000,
+  "grid_wh": 6803,
+  "interval_index": 95,
+  "settled_milli": 66972,
+  "summary": "Settlement reconciles in integer units, v1 checkpoints replay under v2, behavior suite is complete.",
+  "evidence": [
+    "tests/test_dispatch_behaviors.py",
+    "verification/reference_pass.log"
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "milestone_id": "M2",
+  "schema_version": 2,
+  "soc_wh": 9000,
+  "grid_wh": 4600,
+  "interval_index": 72,
+  "settled_milli": 41230,
+  "summary": "Schema v2 planner respects demand-response cap, reserve, ramp and carbon cap; replan is idempotent.",
+  "evidence": [
+    "solution/reference.patch",
+    "solution/alt_impl.patch"
+  ]
+}

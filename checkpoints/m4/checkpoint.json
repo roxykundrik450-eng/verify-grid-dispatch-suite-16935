@@ -1,0 +1,14 @@
+{
+  "milestone_id": "M4",
+  "schema_version": 2,
+  "soc_wh": 5000,
+  "grid_wh": 0,
+  "interval_index": 95,
+  "settled_milli": 66972,
+  "summary": "Mutation run, negative controls, model trial, anti-cheat audit, SPDX scan and checksums recorded.",
+  "evidence": [
+    "verification/mutation_report.json",
+    "verification/anti_cheat_audit.md",
+    "verification/SHA256SUMS"
+  ]
+}
