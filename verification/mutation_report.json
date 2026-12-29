@@ -6,8 +6,8 @@
       "intent": "settlement cost rounding",
       "status": "killed",
       "exit_code": 1,
-      "tests_run": 55,
-      "duration_seconds": 0.098,
+      "tests_run": 61,
+      "duration_seconds": 0.224,
       "killing_tests": [
         "test_settlement_integer_floor_rounding_exact"
       ]
@@ -18,10 +18,9 @@
       "intent": "carbon accounting rounding",
       "status": "killed",
       "exit_code": 1,
-      "tests_run": 55,
-      "duration_seconds": 0.099,
+      "tests_run": 61,
+      "duration_seconds": 0.206,
       "killing_tests": [
-        "test_carbon_cap_binds_and_curtailment_is_explicit",
         "test_manual_valid_plan_passes"
       ]
     },
@@ -31,12 +30,13 @@
       "intent": "spinning reserve floor",
       "status": "killed",
       "exit_code": 1,
-      "tests_run": 55,
-      "duration_seconds": 0.101,
+      "tests_run": 61,
+      "duration_seconds": 0.162,
       "killing_tests": [
         "test_checker_names_reserve_violation",
         "test_replay_rejects_soc_below_reserve_floor",
         "test_reserve_floor_limits_discharge_and_records_curtailment",
+        "test_seed_sweep_twenty_days_all_valid",
         "test_standard_day_respects_dr_reserve_and_ramp"
       ]
     },
@@ -46,12 +46,13 @@
       "intent": "reserve sign",
       "status": "killed",
       "exit_code": 1,
-      "tests_run": 55,
-      "duration_seconds": 0.098,
+      "tests_run": 61,
+      "duration_seconds": 0.158,
       "killing_tests": [
         "test_checker_names_reserve_violation",
         "test_replay_rejects_soc_below_reserve_floor",
         "test_reserve_floor_limits_discharge_and_records_curtailment",
+        "test_seed_sweep_twenty_days_all_valid",
         "test_standard_day_respects_dr_reserve_and_ramp"
       ]
     },
@@ -61,8 +62,8 @@
       "intent": "96 interval day",
       "status": "killed",
       "exit_code": 1,
-      "tests_run": 55,
-      "duration_seconds": 0.099,
+      "tests_run": 61,
+      "duration_seconds": 0.205,
       "killing_tests": [
         "test_normalize_accepts_full_day_and_rejects_95"
       ]
@@ -73,8 +74,8 @@
       "intent": "duplicate index rejection",
       "status": "killed",
       "exit_code": 1,
-      "tests_run": 55,
-      "duration_seconds": 0.101,
+      "tests_run": 61,
+      "duration_seconds": 0.208,
       "killing_tests": [
         "test_normalize_rejects_duplicate_index"
       ]
@@ -85,8 +86,8 @@
       "intent": "boolean is not energy",
       "status": "killed",
       "exit_code": 1,
-      "tests_run": 55,
-      "duration_seconds": 0.094,
+      "tests_run": 61,
+      "duration_seconds": 0.211,
       "killing_tests": [
         "test_normalize_rejects_boolean_energy"
       ]
@@ -97,15 +98,15 @@
       "intent": "reserve fits battery",
       "status": "killed",
       "exit_code": 1,
-      "tests_run": 55,
-      "duration_seconds": 0.072,
+      "tests_run": 61,
+      "duration_seconds": 0.075,
       "killing_tests": [
         "test_battery_covers_load_above_feeder_cap",
         "test_carbon_cap_binds_and_curtailment_is_explicit",
+        "test_carbon_cap_sweep_never_exceeds_cap",
         "test_checker_names_carbon_cap_violation",
         "test_checker_names_cost_and_carbon_value_violations",
-        "test_checker_names_discharge_limit",
-        "test_checker_names_dr_violation"
+        "test_checker_names_discharge_limit"
       ]
     },
     {
@@ -114,8 +115,8 @@
       "intent": "demand-response window bounds",
       "status": "killed",
       "exit_code": 1,
-      "tests_run": 55,
-      "duration_seconds": 0.107,
+      "tests_run": 61,
+      "duration_seconds": 0.207,
       "killing_tests": [
         "test_dr_window_caps_grid_and_names_reason"
       ]
@@ -126,8 +127,8 @@
       "intent": "v1 upgrade carbon default",
       "status": "killed",
       "exit_code": 1,
-      "tests_run": 55,
-      "duration_seconds": 0.13,
+      "tests_run": 61,
+      "duration_seconds": 0.203,
       "killing_tests": [
         "test_normalize_upgrades_v1_day_with_defaults"
       ]
@@ -138,15 +139,15 @@
       "intent": "interval ordering",
       "status": "killed",
       "exit_code": 1,
-      "tests_run": 55,
-      "duration_seconds": 0.114,
+      "tests_run": 61,
+      "duration_seconds": 0.078,
       "killing_tests": [
         "test_carbon_cap_binds_and_curtailment_is_explicit",
+        "test_carbon_cap_sweep_never_exceeds_cap",
         "test_checker_names_carbon_cap_violation",
         "test_checker_names_cost_and_carbon_value_violations",
         "test_checker_names_dr_violation",
-        "test_checker_names_energy_balance_violation",
-        "test_checker_names_feeder_violation"
+        "test_checker_names_energy_balance_violation"
       ]
     },
     {
@@ -155,15 +156,15 @@
       "intent": "contiguous indices",
       "status": "killed",
       "exit_code": 1,
-      "tests_run": 55,
-      "duration_seconds": 0.077,
+      "tests_run": 61,
+      "duration_seconds": 0.079,
       "killing_tests": [
         "test_battery_covers_load_above_feeder_cap",
         "test_carbon_cap_binds_and_curtailment_is_explicit",
+        "test_carbon_cap_sweep_never_exceeds_cap",
         "test_checker_names_carbon_cap_violation",
         "test_checker_names_cost_and_carbon_value_violations",
-        "test_checker_names_discharge_limit",
-        "test_checker_names_dr_violation"
+        "test_checker_names_discharge_limit"
       ]
     },
     {
@@ -172,14 +173,15 @@
       "intent": "planner demand-response cap",
       "status": "killed",
       "exit_code": 1,
-      "tests_run": 55,
-      "duration_seconds": 0.1,
+      "tests_run": 61,
+      "duration_seconds": 0.12,
       "killing_tests": [
+        "test_carbon_cap_sweep_never_exceeds_cap",
+        "test_dr_cap_sweep_respects_window",
         "test_dr_window_caps_grid_and_names_reason",
-        "test_replan_after_forecast_revision_stays_valid",
-        "test_settlement_reconciles_standard_day",
-        "test_standard_day_plan_is_valid",
-        "test_standard_day_respects_dr_reserve_and_ramp"
+        "test_forecast_revision_sweep_replan_valid_and_idempotent",
+        "test_load_factor_sweep_stays_valid",
+        "test_replan_after_forecast_revision_stays_valid"
       ]
     },
     {
@@ -188,10 +190,12 @@
       "intent": "planner carbon ceiling",
       "status": "killed",
       "exit_code": 1,
-      "tests_run": 55,
-      "duration_seconds": 0.096,
+      "tests_run": 61,
+      "duration_seconds": 0.197,
       "killing_tests": [
-        "test_carbon_cap_binds_and_curtailment_is_explicit"
+        "test_carbon_cap_binds_and_curtailment_is_explicit",
+        "test_carbon_cap_sweep_never_exceeds_cap",
+        "test_load_factor_sweep_stays_valid"
       ]
     },
     {
@@ -200,14 +204,15 @@
       "intent": "discharge reserve floor",
       "status": "killed",
       "exit_code": 1,
-      "tests_run": 55,
-      "duration_seconds": 0.097,
+      "tests_run": 61,
+      "duration_seconds": 0.14,
       "killing_tests": [
         "test_carbon_cap_binds_and_curtailment_is_explicit",
+        "test_carbon_cap_sweep_never_exceeds_cap",
+        "test_dr_cap_sweep_respects_window",
+        "test_forecast_revision_sweep_replan_valid_and_idempotent",
         "test_infeasible_feeder_yields_records_not_invalid_plan",
-        "test_ramp_limit_holds_across_load_step",
-        "test_replan_after_forecast_revision_stays_valid",
-        "test_reserve_floor_limits_discharge_and_records_curtailment"
+        "test_load_factor_sweep_stays_valid"
       ]
     },
     {
@@ -216,9 +221,10 @@
       "intent": "charge capacity bound",
       "status": "killed",
       "exit_code": 1,
-      "tests_run": 55,
-      "duration_seconds": 0.102,
+      "tests_run": 61,
+      "duration_seconds": 0.194,
       "killing_tests": [
+        "test_load_factor_sweep_stays_valid",
         "test_mild_day_needs_no_curtailment"
       ]
     },
@@ -228,15 +234,15 @@
       "intent": "curtailment arithmetic",
       "status": "killed",
       "exit_code": 1,
-      "tests_run": 55,
-      "duration_seconds": 0.096,
+      "tests_run": 61,
+      "duration_seconds": 0.118,
       "killing_tests": [
         "test_battery_covers_load_above_feeder_cap",
         "test_carbon_cap_binds_and_curtailment_is_explicit",
+        "test_carbon_cap_sweep_never_exceeds_cap",
+        "test_dr_cap_sweep_respects_window",
         "test_dr_window_caps_grid_and_names_reason",
-        "test_mild_day_needs_no_curtailment",
-        "test_ramp_limit_holds_across_load_step",
-        "test_replan_after_forecast_revision_stays_valid"
+        "test_forecast_revision_sweep_replan_valid_and_idempotent"
       ]
     },
     {
@@ -245,12 +251,15 @@
       "intent": "spill arithmetic",
       "status": "killed",
       "exit_code": 1,
-      "tests_run": 55,
-      "duration_seconds": 0.096,
+      "tests_run": 61,
+      "duration_seconds": 0.117,
       "killing_tests": [
+        "test_carbon_cap_sweep_never_exceeds_cap",
+        "test_dr_cap_sweep_respects_window",
+        "test_forecast_revision_sweep_replan_valid_and_idempotent",
+        "test_load_factor_sweep_stays_valid",
         "test_mild_day_needs_no_curtailment",
-        "test_replan_after_forecast_revision_stays_valid",
-        "test_solar_surplus_charges_battery_exactly"
+        "test_replan_after_forecast_revision_stays_valid"
       ]
     },
     {
@@ -259,15 +268,15 @@
       "intent": "state of charge evolution",
       "status": "killed",
       "exit_code": 1,
-      "tests_run": 55,
-      "duration_seconds": 0.104,
+      "tests_run": 61,
+      "duration_seconds": 0.121,
       "killing_tests": [
         "test_battery_covers_load_above_feeder_cap",
         "test_carbon_cap_binds_and_curtailment_is_explicit",
+        "test_carbon_cap_sweep_never_exceeds_cap",
+        "test_dr_cap_sweep_respects_window",
         "test_dr_window_caps_grid_and_names_reason",
-        "test_mild_day_needs_no_curtailment",
-        "test_ramp_limit_holds_across_load_step",
-        "test_replan_after_forecast_revision_stays_valid"
+        "test_forecast_revision_sweep_replan_valid_and_idempotent"
       ]
     },
     {
@@ -276,15 +285,15 @@
       "intent": "explicit curtailment records",
       "status": "killed",
       "exit_code": 1,
-      "tests_run": 55,
-      "duration_seconds": 0.103,
+      "tests_run": 61,
+      "duration_seconds": 0.152,
       "killing_tests": [
         "test_carbon_cap_binds_and_curtailment_is_explicit",
+        "test_carbon_cap_sweep_never_exceeds_cap",
+        "test_dr_cap_sweep_respects_window",
         "test_dr_window_caps_grid_and_names_reason",
-        "test_infeasible_feeder_yields_records_not_invalid_plan",
-        "test_ramp_limit_holds_across_load_step",
-        "test_replan_after_forecast_revision_stays_valid",
-        "test_reserve_floor_limits_discharge_and_records_curtailment"
+        "test_forecast_revision_sweep_replan_valid_and_idempotent",
+        "test_infeasible_feeder_yields_records_not_invalid_plan"
       ]
     },
     {
@@ -293,9 +302,10 @@
       "intent": "replan after revision",
       "status": "killed",
       "exit_code": 1,
-      "tests_run": 55,
-      "duration_seconds": 0.102,
+      "tests_run": 61,
+      "duration_seconds": 0.179,
       "killing_tests": [
+        "test_forecast_revision_sweep_replan_valid_and_idempotent",
         "test_replan_after_forecast_revision_stays_valid"
       ]
     },
@@ -305,15 +315,15 @@
       "intent": "checker feeder cap",
       "status": "killed",
       "exit_code": 1,
-      "tests_run": 55,
-      "duration_seconds": 0.114,
+      "tests_run": 61,
+      "duration_seconds": 0.119,
       "killing_tests": [
         "test_carbon_cap_binds_and_curtailment_is_explicit",
+        "test_carbon_cap_sweep_never_exceeds_cap",
+        "test_dr_cap_sweep_respects_window",
         "test_dr_window_caps_grid_and_names_reason",
-        "test_manual_valid_plan_passes",
-        "test_mild_day_needs_no_curtailment",
-        "test_normalize_upgrades_v1_day_with_defaults",
-        "test_ramp_limit_holds_across_load_step"
+        "test_forecast_revision_sweep_replan_valid_and_idempotent",
+        "test_load_factor_sweep_stays_valid"
       ]
     },
     {
@@ -322,12 +332,15 @@
       "intent": "checker demand-response cap",
       "status": "killed",
       "exit_code": 1,
-      "tests_run": 55,
-      "duration_seconds": 0.103,
+      "tests_run": 61,
+      "duration_seconds": 0.174,
       "killing_tests": [
+        "test_carbon_cap_sweep_never_exceeds_cap",
         "test_checker_names_dr_violation",
-        "test_mild_day_needs_no_curtailment",
-        "test_settlement_refuses_dr_violating_plan"
+        "test_dr_cap_sweep_respects_window",
+        "test_forecast_revision_sweep_replan_valid_and_idempotent",
+        "test_load_factor_sweep_stays_valid",
+        "test_mild_day_needs_no_curtailment"
       ]
     },
     {
@@ -336,8 +349,8 @@
       "intent": "checker ramp limit",
       "status": "killed",
       "exit_code": 1,
-      "tests_run": 55,
-      "duration_seconds": 0.1,
+      "tests_run": 61,
+      "duration_seconds": 0.206,
       "killing_tests": [
         "test_checker_names_ramp_violation"
       ]
@@ -348,8 +361,8 @@
       "intent": "checker reserve floor",
       "status": "killed",
       "exit_code": 1,
-      "tests_run": 55,
-      "duration_seconds": 0.111,
+      "tests_run": 61,
+      "duration_seconds": 0.212,
       "killing_tests": [
         "test_checker_names_reserve_violation"
       ]
@@ -360,15 +373,15 @@
       "intent": "checker soc evolution",
       "status": "killed",
       "exit_code": 1,
-      "tests_run": 55,
-      "duration_seconds": 0.105,
+      "tests_run": 61,
+      "duration_seconds": 0.123,
       "killing_tests": [
         "test_battery_covers_load_above_feeder_cap",
         "test_carbon_cap_binds_and_curtailment_is_explicit",
+        "test_carbon_cap_sweep_never_exceeds_cap",
+        "test_dr_cap_sweep_respects_window",
         "test_dr_window_caps_grid_and_names_reason",
-        "test_infeasible_feeder_yields_records_not_invalid_plan",
-        "test_manual_valid_plan_passes",
-        "test_mild_day_needs_no_curtailment"
+        "test_forecast_revision_sweep_replan_valid_and_idempotent"
       ]
     },
     {
@@ -377,15 +390,15 @@
       "intent": "checker energy balance",
       "status": "killed",
       "exit_code": 1,
-      "tests_run": 55,
-      "duration_seconds": 0.102,
+      "tests_run": 61,
+      "duration_seconds": 0.121,
       "killing_tests": [
         "test_battery_covers_load_above_feeder_cap",
         "test_carbon_cap_binds_and_curtailment_is_explicit",
+        "test_carbon_cap_sweep_never_exceeds_cap",
+        "test_dr_cap_sweep_respects_window",
         "test_dr_window_caps_grid_and_names_reason",
-        "test_infeasible_feeder_yields_records_not_invalid_plan",
-        "test_manual_valid_plan_passes",
-        "test_mild_day_needs_no_curtailment"
+        "test_forecast_revision_sweep_replan_valid_and_idempotent"
       ]
     },
     {
@@ -394,15 +407,15 @@
       "intent": "checker carbon cap",
       "status": "killed",
       "exit_code": 1,
-      "tests_run": 55,
-      "duration_seconds": 0.104,
+      "tests_run": 61,
+      "duration_seconds": 0.128,
       "killing_tests": [
         "test_battery_covers_load_above_feeder_cap",
+        "test_carbon_cap_sweep_never_exceeds_cap",
         "test_checker_names_carbon_cap_violation",
+        "test_dr_cap_sweep_respects_window",
         "test_dr_window_caps_grid_and_names_reason",
-        "test_infeasible_feeder_yields_records_not_invalid_plan",
-        "test_manual_valid_plan_passes",
-        "test_mild_day_needs_no_curtailment"
+        "test_forecast_revision_sweep_replan_valid_and_idempotent"
       ]
     },
     {
@@ -411,15 +424,15 @@
       "intent": "checker totals",
       "status": "killed",
       "exit_code": 1,
-      "tests_run": 55,
-      "duration_seconds": 0.103,
+      "tests_run": 61,
+      "duration_seconds": 0.122,
       "killing_tests": [
         "test_battery_covers_load_above_feeder_cap",
         "test_carbon_cap_binds_and_curtailment_is_explicit",
+        "test_carbon_cap_sweep_never_exceeds_cap",
+        "test_dr_cap_sweep_respects_window",
         "test_dr_window_caps_grid_and_names_reason",
-        "test_infeasible_feeder_yields_records_not_invalid_plan",
-        "test_manual_valid_plan_passes",
-        "test_mild_day_needs_no_curtailment"
+        "test_forecast_revision_sweep_replan_valid_and_idempotent"
       ]
     },
     {
@@ -428,15 +441,15 @@
       "intent": "checker curtailment records",
       "status": "killed",
       "exit_code": 1,
-      "tests_run": 55,
-      "duration_seconds": 0.11,
+      "tests_run": 61,
+      "duration_seconds": 0.125,
       "killing_tests": [
         "test_battery_covers_load_above_feeder_cap",
         "test_carbon_cap_binds_and_curtailment_is_explicit",
+        "test_carbon_cap_sweep_never_exceeds_cap",
         "test_checker_requires_curtailment_records",
-        "test_dr_window_caps_grid_and_names_reason",
-        "test_infeasible_feeder_yields_records_not_invalid_plan",
-        "test_manual_valid_plan_passes"
+        "test_dr_cap_sweep_respects_window",
+        "test_dr_window_caps_grid_and_names_reason"
       ]
     },
     {
@@ -445,8 +458,8 @@
       "intent": "checker discharge limit",
       "status": "killed",
       "exit_code": 1,
-      "tests_run": 55,
-      "duration_seconds": 0.103,
+      "tests_run": 61,
+      "duration_seconds": 0.225,
       "killing_tests": [
         "test_checker_names_discharge_limit"
       ]
@@ -457,9 +470,10 @@
       "intent": "settlement refuses bad plans",
       "status": "killed",
       "exit_code": 1,
-      "tests_run": 55,
-      "duration_seconds": 0.111,
+      "tests_run": 61,
+      "duration_seconds": 0.161,
       "killing_tests": [
+        "test_seed_sweep_twenty_days_all_valid",
         "test_settlement_integer_floor_rounding_exact",
         "test_settlement_reconciles_standard_day",
         "test_settlement_refuses_dr_violating_plan"
@@ -471,9 +485,10 @@
       "intent": "settlement reconciliation",
       "status": "killed",
       "exit_code": 1,
-      "tests_run": 55,
-      "duration_seconds": 0.098,
+      "tests_run": 61,
+      "duration_seconds": 0.164,
       "killing_tests": [
+        "test_seed_sweep_twenty_days_all_valid",
         "test_settlement_integer_floor_rounding_exact",
         "test_settlement_reconciles_standard_day"
       ]
@@ -484,9 +499,10 @@
       "intent": "settlement balanced flag",
       "status": "killed",
       "exit_code": 1,
-      "tests_run": 55,
-      "duration_seconds": 0.098,
+      "tests_run": 61,
+      "duration_seconds": 0.159,
       "killing_tests": [
+        "test_seed_sweep_twenty_days_all_valid",
         "test_settlement_reconciles_standard_day"
       ]
     },
@@ -496,8 +512,8 @@
       "intent": "replay schema gate",
       "status": "killed",
       "exit_code": 1,
-      "tests_run": 55,
-      "duration_seconds": 0.11,
+      "tests_run": 61,
+      "duration_seconds": 0.212,
       "killing_tests": [
         "test_replay_rejects_unknown_schema_and_negatives"
       ]
@@ -508,8 +524,8 @@
       "intent": "replay reserve floor",
       "status": "killed",
       "exit_code": 1,
-      "tests_run": 55,
-      "duration_seconds": 0.101,
+      "tests_run": 61,
+      "duration_seconds": 0.206,
       "killing_tests": [
         "test_replay_rejects_soc_below_reserve_floor"
       ]
@@ -520,9 +536,10 @@
       "intent": "replay preserves settled money",
       "status": "killed",
       "exit_code": 1,
-      "tests_run": 55,
-      "duration_seconds": 0.113,
+      "tests_run": 61,
+      "duration_seconds": 0.205,
       "killing_tests": [
+        "test_checkpoint_replay_roundtrip_v1_to_v2",
         "test_replay_v1_checkpoint_under_v2"
       ]
     },
@@ -532,8 +549,8 @@
       "intent": "replay v1 carbon default",
       "status": "killed",
       "exit_code": 1,
-      "tests_run": 55,
-      "duration_seconds": 0.096,
+      "tests_run": 61,
+      "duration_seconds": 0.204,
       "killing_tests": [
         "test_replay_v1_checkpoint_under_v2"
       ]
@@ -544,8 +561,8 @@
       "intent": "fixture demand-response cap",
       "status": "killed",
       "exit_code": 1,
-      "tests_run": 55,
-      "duration_seconds": 0.102,
+      "tests_run": 61,
+      "duration_seconds": 0.209,
       "killing_tests": [
         "test_fixture_has_dr_window_and_reserve"
       ]
@@ -556,8 +573,8 @@
       "intent": "fixture spinning reserve",
       "status": "killed",
       "exit_code": 1,
-      "tests_run": 55,
-      "duration_seconds": 0.102,
+      "tests_run": 61,
+      "duration_seconds": 0.205,
       "killing_tests": [
         "test_fixture_has_dr_window_and_reserve",
         "test_replay_rejects_soc_below_reserve_floor",
@@ -570,6 +587,6 @@
   "survived": [],
   "errors": [],
   "kill_rate": 1.0,
-  "runtime_seconds": 4.319,
+  "runtime_seconds": 6.902,
   "method": "semantic string mutants on the reference implementation, full unittest suite per mutant in a disposable copy"
 }

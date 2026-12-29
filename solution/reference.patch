@@ -1,6 +1,6 @@
 diff -ruN a/src/grid_dispatch/checker.py b/src/grid_dispatch/checker.py
 --- a/src/grid_dispatch/checker.py	2026-12-29 06:43:05.996575632 +0000
-+++ b/src/grid_dispatch/checker.py	2026-12-29 06:43:05.998503074 +0000
++++ b/src/grid_dispatch/checker.py	2026-12-29 06:47:04.711197919 +0000
 @@ -1,20 +1,102 @@
 -"""Independent plan checker, schema v1 starter.
 +"""Independent plan checker for schema v2.
@@ -115,7 +115,7 @@ diff -ruN a/src/grid_dispatch/checker.py b/src/grid_dispatch/checker.py
      return violations
 diff -ruN a/src/grid_dispatch/ingest.py b/src/grid_dispatch/ingest.py
 --- a/src/grid_dispatch/ingest.py	2026-12-29 06:43:05.996700159 +0000
-+++ b/src/grid_dispatch/ingest.py	2026-12-29 06:43:05.998429364 +0000
++++ b/src/grid_dispatch/ingest.py	2026-12-29 06:47:04.711104188 +0000
 @@ -1,20 +1,113 @@
 -"""Forecast ingestion, schema v1.
 +"""Forecast ingestion with schema v1 to v2 upgrade.
@@ -241,8 +241,8 @@ diff -ruN a/src/grid_dispatch/ingest.py b/src/grid_dispatch/ingest.py
 +    return None
 diff -ruN a/src/grid_dispatch/planner.py b/src/grid_dispatch/planner.py
 --- a/src/grid_dispatch/planner.py	2026-12-29 06:43:05.996531215 +0000
-+++ b/src/grid_dispatch/planner.py	2026-12-29 06:43:05.998448322 +0000
-@@ -1,40 +1,144 @@
++++ b/src/grid_dispatch/planner.py	2026-12-29 06:47:04.711124679 +0000
+@@ -1,40 +1,152 @@
 -"""Day-ahead planner, schema v1 starter.
 +"""Day-ahead planner after the schema v2 evolution.
  
@@ -298,7 +298,15 @@ diff -ruN a/src/grid_dispatch/planner.py b/src/grid_dispatch/planner.py
 +            ceiling = reachable
 +    carbon_ceiling = None
 +    if row["carbon_g_per_kwh"] > 0:
-+        carbon_ceiling = carbon_left_g * 1000 // row["carbon_g_per_kwh"]
++        # Pace the carbon budget at twice the fair share for the
++        # intervals that remain. Spending the whole budget early would
++        # cliff-edge grid import later and break the ramp limit; pacing
++        # turns a tight cap into a smooth ramp-down with explicit
++        # curtailment instead.
++        remaining = len(day["intervals"]) - position
++        budget = carbon_left_g if remaining <= 1 else min(
++            carbon_left_g, 2 * (carbon_left_g // remaining))
++        carbon_ceiling = budget * 1000 // row["carbon_g_per_kwh"]
 +        ceiling = min(ceiling, max(0, carbon_ceiling))
 +    return ceiling, cap, carbon_ceiling
  
@@ -404,7 +412,7 @@ diff -ruN a/src/grid_dispatch/planner.py b/src/grid_dispatch/planner.py
          "totals": {
              "grid_wh": sum(r["grid_wh"] for r in rows),
              "carbon_g": sum(r["carbon_g"] for r in rows),
-@@ -45,4 +149,8 @@
+@@ -45,4 +157,8 @@
  
  
  def replan(day, previous_plan=None):
@@ -415,7 +423,7 @@ diff -ruN a/src/grid_dispatch/planner.py b/src/grid_dispatch/planner.py
      return plan_day(day)
 diff -ruN a/src/grid_dispatch/replay.py b/src/grid_dispatch/replay.py
 --- a/src/grid_dispatch/replay.py	2026-12-29 06:43:05.996667690 +0000
-+++ b/src/grid_dispatch/replay.py	2026-12-29 06:43:05.998483315 +0000
++++ b/src/grid_dispatch/replay.py	2026-12-29 06:47:04.711178210 +0000
 @@ -1,9 +1,56 @@
 -"""Checkpoint replay, schema v1 starter.
 +"""Checkpoint replay across the schema v1 to v2 evolution.
@@ -479,7 +487,7 @@ diff -ruN a/src/grid_dispatch/replay.py b/src/grid_dispatch/replay.py
 +    }
 diff -ruN a/src/grid_dispatch/settlement.py b/src/grid_dispatch/settlement.py
 --- a/src/grid_dispatch/settlement.py	2026-12-29 06:43:05.996622212 +0000
-+++ b/src/grid_dispatch/settlement.py	2026-12-29 06:43:05.998466540 +0000
++++ b/src/grid_dispatch/settlement.py	2026-12-29 06:47:04.711148335 +0000
 @@ -1,19 +1,42 @@
 -"""Settlement export, schema v1 starter.
 +"""Settlement export with exact integer reconciliation.

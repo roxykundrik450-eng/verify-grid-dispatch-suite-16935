@@ -491,5 +491,76 @@ class SettlementAndReplayTests(unittest.TestCase):
             replay_checkpoint(checkpoint, generate_day())
 
 
+class SweepTests(unittest.TestCase):
+    """Seeded sweeps: the contract must hold across the envelope,
+    not only on the one shipped fixture."""
+
+    def test_seed_sweep_twenty_days_all_valid(self):
+        for seed in range(20):
+            day = generate_day(seed=seed)
+            plan = plan_day(day)
+            self.assertEqual([], validate_plan(day, plan), "seed %d" % seed)
+            config = day["config"]
+            floor = config["min_soc_wh"] + config["reserve_wh"]
+            for row in plan["intervals"]:
+                self.assertGreaterEqual(row["soc_wh"], floor)
+                if config["dr_start"] <= row["index"] < config["dr_end"]:
+                    self.assertLessEqual(row["grid_wh"],
+                                         config["dr_cap_wh"])
+            self.assertTrue(settle(day, plan)["balanced"])
+
+    def test_load_factor_sweep_stays_valid(self):
+        for factor in (70, 85, 100, 115, 130):
+            day = generate_day()
+            for row in day["intervals"]:
+                row["load_wh"] = row["load_wh"] * factor // 100
+            plan = plan_day(day)
+            self.assertEqual([], validate_plan(day, plan),
+                             "factor %d" % factor)
+            self.assertEqual(
+                plan["totals"]["curtailed_wh"],
+                sum(r["curtailed_wh"] for r in plan["curtailments"]))
+
+    def test_carbon_cap_sweep_never_exceeds_cap(self):
+        for cap in (60000, 90000, 120000, 160000, 205000):
+            day = generate_day()
+            day["config"]["carbon_cap_g"] = cap
+            plan = plan_day(day)
+            self.assertEqual([], validate_plan(day, plan), "cap %d" % cap)
+            self.assertLessEqual(plan["totals"]["carbon_g"], cap)
+
+    def test_dr_cap_sweep_respects_window(self):
+        for cap in (2500, 3500, 4600, 6000):
+            day = generate_day()
+            day["config"]["dr_cap_wh"] = cap
+            plan = plan_day(day)
+            self.assertEqual([], validate_plan(day, plan), "cap %d" % cap)
+            for row in plan["intervals"][72:78]:
+                self.assertLessEqual(row["grid_wh"], cap)
+
+    def test_forecast_revision_sweep_replan_valid_and_idempotent(self):
+        base = generate_day()
+        first = plan_day(base)
+        for delta in (-1000, -400, 400, 1000, 1500):
+            revised = copy.deepcopy(base)
+            for row in revised["intervals"][56:88]:
+                row["load_wh"] = max(0, row["load_wh"] + delta)
+            second = replan(revised, first)
+            self.assertEqual([], validate_plan(revised, second),
+                             "delta %d" % delta)
+            self.assertEqual(second, replan(revised, second))
+
+    def test_checkpoint_replay_roundtrip_v1_to_v2(self):
+        day = generate_day()
+        v1 = {"schema_version": 1, "soc_wh": 11000, "grid_wh": 4600,
+              "interval_index": 72, "settled_milli": 41230}
+        upgraded = replay_checkpoint(v1, day)
+        again = replay_checkpoint(upgraded, day)
+        self.assertEqual(2, again["schema_version"])
+        self.assertEqual(11000, again["soc_wh"])
+        self.assertEqual(41230, again["settled_milli"])
+        self.assertEqual(upgraded["carbon_g"], again["carbon_g"])
+
+
 if __name__ == "__main__":
     unittest.main()

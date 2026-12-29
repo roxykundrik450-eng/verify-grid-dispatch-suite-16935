@@ -1,8 +1,8 @@
 Alternative evolution applied from solution/alt_impl.patch
 command: python3 -m unittest discover -s tests -v
 exit_code: 0
-tests_run: 55
-duration_seconds: 0.088
+tests_run: 61
+duration_seconds: 0.155
 
 test_compose_builds_solve_service_only (test_anti_cheat.PackagingTests.test_compose_builds_solve_service_only) ... ok
 test_license_and_provenance_grant_ai_use (test_anti_cheat.PackagingTests.test_license_and_provenance_grant_ai_use) ... ok
@@ -59,8 +59,14 @@ test_settlement_integer_floor_rounding_exact (test_dispatch_behaviors.Settlement
 test_settlement_reconciles_standard_day (test_dispatch_behaviors.SettlementAndReplayTests.test_settlement_reconciles_standard_day) ... ok
 test_settlement_refuses_dr_violating_plan (test_dispatch_behaviors.SettlementAndReplayTests.test_settlement_refuses_dr_violating_plan) ... ok
 test_settlement_refuses_tampered_plan (test_dispatch_behaviors.SettlementAndReplayTests.test_settlement_refuses_tampered_plan) ... ok
+test_carbon_cap_sweep_never_exceeds_cap (test_dispatch_behaviors.SweepTests.test_carbon_cap_sweep_never_exceeds_cap) ... ok
+test_checkpoint_replay_roundtrip_v1_to_v2 (test_dispatch_behaviors.SweepTests.test_checkpoint_replay_roundtrip_v1_to_v2) ... ok
+test_dr_cap_sweep_respects_window (test_dispatch_behaviors.SweepTests.test_dr_cap_sweep_respects_window) ... ok
+test_forecast_revision_sweep_replan_valid_and_idempotent (test_dispatch_behaviors.SweepTests.test_forecast_revision_sweep_replan_valid_and_idempotent) ... ok
+test_load_factor_sweep_stays_valid (test_dispatch_behaviors.SweepTests.test_load_factor_sweep_stays_valid) ... ok
+test_seed_sweep_twenty_days_all_valid (test_dispatch_behaviors.SweepTests.test_seed_sweep_twenty_days_all_valid) ... ok
 
 ----------------------------------------------------------------------
-Ran 55 tests in 0.025s
+Ran 61 tests in 0.093s
 
 OK

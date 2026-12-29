@@ -51,8 +51,11 @@ Tests, solutions, checkpoints and verification artifacts are excluded.
 ## Verified evidence
 
 Recorded by `verification/run_all.sh --write-logs` in this sandbox:
-baseline exit 1 with 32 of 55 tests failing, reference and
-alternative exit 0 across all 55 tests, 4 of 4 negative
+baseline exit 1 with 37 of 61 tests failing, reference and
+alternative exit 0 across all 61 tests, 4 of 4 negative
 controls rejected, 40 of 40 mutants killed (100 percent), milestone
-replay and SPDX scan passing, manifest verified over 62 files. Exact figures live in `verification/` logs and
+replay, SPDX scan and container contract check passing, manifest
+verified over 70 files. The suite includes seeded sweeps over twenty
+days, load factors, carbon caps, demand-response caps and forecast
+revisions; see docs/design.md for why the constraints interact. Exact figures live in `verification/` logs and
 reports; this paragraph is updated from the same run.

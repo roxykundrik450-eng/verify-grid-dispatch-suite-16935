@@ -1,17 +1,25 @@
-ignore_demand_response_cap rejected=True exit=1 tests=55 failed=5
+ignore_demand_response_cap rejected=True exit=1 tests=61 failed=10
+  failing: test_carbon_cap_sweep_never_exceeds_cap
+  failing: test_dr_cap_sweep_respects_window
   failing: test_dr_window_caps_grid_and_names_reason
+  failing: test_forecast_revision_sweep_replan_valid_and_idempotent
+  failing: test_load_factor_sweep_stays_valid
   failing: test_replan_after_forecast_revision_stays_valid
+  failing: test_seed_sweep_twenty_days_all_valid
   failing: test_settlement_reconciles_standard_day
   failing: test_standard_day_plan_is_valid
   failing: test_standard_day_respects_dr_reserve_and_ramp
-drop_spinning_reserve rejected=True exit=1 tests=55 failed=4
+drop_spinning_reserve rejected=True exit=1 tests=61 failed=5
   failing: test_checker_names_reserve_violation
   failing: test_replay_rejects_soc_below_reserve_floor
   failing: test_reserve_floor_limits_discharge_and_records_curtailment
+  failing: test_seed_sweep_twenty_days_all_valid
   failing: test_standard_day_respects_dr_reserve_and_ramp
-ignore_carbon_cap rejected=True exit=1 tests=55 failed=1
+ignore_carbon_cap rejected=True exit=1 tests=61 failed=3
   failing: test_carbon_cap_binds_and_curtailment_is_explicit
-truncate_settlement_units rejected=True exit=1 tests=55 failed=2
+  failing: test_carbon_cap_sweep_never_exceeds_cap
+  failing: test_load_factor_sweep_stays_valid
+truncate_settlement_units rejected=True exit=1 tests=61 failed=2
   failing: test_manual_valid_plan_passes
   failing: test_settlement_integer_floor_rounding_exact
 negative controls rejected 4/4

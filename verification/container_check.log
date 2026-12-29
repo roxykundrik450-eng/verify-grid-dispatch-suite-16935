@@ -1,0 +1,13 @@
+base image pinned: python:3.12.8-slim-bookworm
+copy source exists: src/
+copy source exists: environment/fixtures/
+copy source exists: instruction.md
+copy source exists: task.yaml
+no package installs in solve image
+compose has solve service
+compose has root Dockerfile build
+compose has network isolation
+compose has cpu cap
+compose has memory cap
+dockerignore excludes grading tree
+container check passed=True

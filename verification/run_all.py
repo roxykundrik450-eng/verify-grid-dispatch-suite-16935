@@ -126,6 +126,15 @@ def main():
     if run_script("model_trial.py", trial_args) != 0:
         failures.append("model trial failed")
 
+    container_args = ["--root", ROOT]
+    if write_logs:
+        container_args += ["--out", os.path.join(
+            ROOT, "verification", "container_check.json"),
+            "--log", os.path.join(
+                ROOT, "verification", "container_check.log")]
+    if run_script("check_container.py", container_args) != 0:
+        failures.append("container contract check failed")
+
     if shutil.which("docker"):
         result = subprocess.run(
             ["docker", "compose", "build", "--no-cache"],
