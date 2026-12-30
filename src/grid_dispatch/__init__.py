@@ -11,9 +11,10 @@ from .fixtures import generate_day, generate_scenario
 from .ingest import normalize_day
 from .planner import plan_day, replan
 from .replay import replay_checkpoint
+from .service import dispatch_day, health_probe
 from .settlement import settle
 
-__version__ = "1.4.0"
+__version__ = "3.0.0"
 
 __all__ = [
     "__version__",
@@ -25,4 +26,6 @@ __all__ = [
     "replay_checkpoint",
     "settle",
     "validate_plan",
+    "dispatch_day",
+    "health_probe",
 ]

@@ -1,0 +1,92 @@
+{
+  "components": [
+    {
+      "name": "verify-grid-dispatch-suite original material",
+      "version": "3.0.0",
+      "spdx": "MIT",
+      "role": "task, starter, solutions, verifier"
+    },
+    {
+      "name": "Python",
+      "version": "3.12.8",
+      "spdx": "PSF-2.0",
+      "role": "runtime and standard library"
+    },
+    {
+      "name": "python base image slim-bookworm",
+      "version": "3.12.8",
+      "spdx": "PSF-2.0",
+      "role": "pinned solve image, python:3.12.8-slim-bookworm"
+    },
+    {
+      "name": "postgres alpine image",
+      "version": "16.4",
+      "spdx": "PostgreSQL",
+      "role": "compose db service, postgres:16.4-alpine"
+    },
+    {
+      "name": "redis alpine image",
+      "version": "7.2",
+      "spdx": "BSD-3-Clause",
+      "role": "compose cache service, redis:7.2-alpine"
+    },
+    {
+      "name": "asn1crypto",
+      "version": "1.5.1",
+      "spdx": "MIT",
+      "role": "transitive dependency of scramp"
+    },
+    {
+      "name": "pg8000",
+      "version": "1.31.2",
+      "spdx": "BSD-3-Clause",
+      "role": "direct Postgres DB-API driver"
+    },
+    {
+      "name": "python-dateutil",
+      "version": "4.0.0",
+      "spdx": "Apache-2.0 OR BSD-3-Clause",
+      "role": "transitive dependency of pg8000"
+    },
+    {
+      "name": "redis",
+      "version": "5.2.1",
+      "spdx": "MIT",
+      "role": "direct Redis client"
+    },
+    {
+      "name": "scramp",
+      "version": "1.5.0",
+      "spdx": "BSD-3-Clause",
+      "role": "transitive dependency of pg8000"
+    },
+    {
+      "name": "tzdata",
+      "version": "2026.6",
+      "spdx": "Apache-2.0",
+      "role": "transitive dependency of python-dateutil"
+    }
+  ],
+  "runtime_imports": [
+    "argparse",
+    "copy",
+    "hashlib",
+    "http",
+    "json",
+    "math",
+    "os",
+    "pg8000",
+    "random",
+    "redis",
+    "sys",
+    "time",
+    "urllib"
+  ],
+  "external_runtime_imports": [
+    "pg8000",
+    "redis"
+  ],
+  "copyleft_dependencies": [],
+  "problems": [],
+  "passed": true
+}

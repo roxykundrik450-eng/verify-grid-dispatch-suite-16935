@@ -7,7 +7,7 @@
   "settled_milli": 0,
   "summary": "Seeded 96-interval fixture, dispatch platform modules and the first checker slice are in place.",
   "evidence": [
-    "environment/fixtures/day_seed_16935.json",
+    "fixtures/day_seed_16935.json",
     "src/grid_dispatch/fixtures.py",
     "checkpoints/m1/verify.py"
   ]

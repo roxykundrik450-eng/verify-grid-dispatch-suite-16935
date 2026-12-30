@@ -1,10 +1,10 @@
 services:
-  postgres:
-    image: postgres:16-alpine
+  db:
+    image: postgres:16.4-alpine
     environment:
       POSTGRES_DB: dispatch
       POSTGRES_USER: dispatch
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-dispatch-local-only}
+      POSTGRES_PASSWORD: dispatch-local-only
     volumes:
       - ./db/init:/docker-entrypoint-initdb.d:ro
       - dispatch_pgdata:/var/lib/postgresql/data
@@ -19,7 +19,7 @@ services:
     cpus: 1.0
     mem_limit: 1g
 
-  redis:
+  cache:
     image: redis:7.2-alpine
     command: ["redis-server", "--appendonly", "no", "--save", ""]
     healthcheck:
@@ -33,6 +33,42 @@ services:
     cpus: 0.5
     mem_limit: 512m
 
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: verify-grid-dispatch-suite:api
+    working_dir: /app
+    environment:
+      PYTHONDONTWRITEBYTECODE: "1"
+      PYTHONUNBUFFERED: "1"
+      PYTHONPATH: /app/src
+      PGHOST: db
+      PGPORT: "5432"
+      PGDATABASE: dispatch
+      PGUSER: dispatch
+      PGPASSWORD: dispatch-local-only
+      REDIS_HOST: cache
+      REDIS_PORT: "6379"
+    volumes:
+      - ./src:/app/src:ro
+    depends_on:
+      db:
+        condition: service_healthy
+      cache:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python3", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8080/health', timeout=3).read()"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+      start_period: 5s
+    networks:
+      - dispatch_internal
+    cpus: 1.0
+    mem_limit: 1g
+    command: ["python3", "-m", "grid_dispatch", "serve", "--host", "0.0.0.0", "--port", "8080"]
+
   solve:
     build:
       context: .
@@ -40,13 +76,25 @@ services:
     image: verify-grid-dispatch-suite:solve
     working_dir: /app
     environment:
+      PYTHONDONTWRITEBYTECODE: "1"
+      PYTHONUNBUFFERED: "1"
       PYTHONPATH: /app/src
-      DATABASE_URL: postgres://dispatch@postgres:5432/dispatch
-      REDIS_URL: redis://redis:6379/0
+      PGHOST: db
+      PGPORT: "5432"
+      PGDATABASE: dispatch
+      PGUSER: dispatch
+      PGPASSWORD: dispatch-local-only
+      REDIS_HOST: cache
+      REDIS_PORT: "6379"
+    volumes:
+      - ./src:/app/src:ro
+      - ./fixtures:/app/fixtures:ro
     depends_on:
-      postgres:
+      db:
         condition: service_healthy
-      redis:
+      cache:
+        condition: service_healthy
+      api:
         condition: service_healthy
     networks:
       - dispatch_internal
@@ -54,8 +102,43 @@ services:
     mem_limit: 4g
     command: ["python3", "-m", "grid_dispatch", "plan", "/app/fixtures/day_seed_16935.json", "--totals-only"]
 
+  verify:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: verify-grid-dispatch-suite:verify
+    working_dir: /workspace
+    environment:
+      PYTHONDONTWRITEBYTECODE: "1"
+      PYTHONUNBUFFERED: "1"
+      PYTHONPATH: /workspace/src
+      PGHOST: db
+      PGPORT: "5432"
+      PGDATABASE: dispatch
+      PGUSER: dispatch
+      PGPASSWORD: dispatch-local-only
+      REDIS_HOST: cache
+      REDIS_PORT: "6379"
+      API_BASE_URL: http://api:8080
+      REQUIRE_LIVE_INFRA: "1"
+    volumes:
+      - .:/workspace:ro
+    depends_on:
+      db:
+        condition: service_healthy
+      cache:
+        condition: service_healthy
+      api:
+        condition: service_healthy
+    networks:
+      - dispatch_internal
+    cpus: 2.0
+    mem_limit: 4g
+    command: ["python3", "-B", "-m", "unittest", "discover", "-s", "tests", "-v"]
+
 networks:
   dispatch_internal:
+    driver: bridge
     internal: true
 
 volumes:

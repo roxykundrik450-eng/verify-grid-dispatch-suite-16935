@@ -2,7 +2,7 @@
 
 Usage from the repository root:
 
-    PYTHONPATH=src python3 -m grid_dispatch plan environment/fixtures/day_seed_16935.json
+    PYTHONPATH=src python3 -m grid_dispatch plan fixtures/day_seed_16935.json
     PYTHONPATH=src python3 -m grid_dispatch settle day.json plan.json
     PYTHONPATH=src python3 -m grid_dispatch check day.json plan.json
     PYTHONPATH=src python3 -m grid_dispatch replay checkpoint.json day.json
@@ -24,7 +24,9 @@ from .ingest import normalize_day
 from .metrics import plan_metrics
 from .planner import plan_day
 from .replay import replay_checkpoint
+from .http_service import serve as serve_http
 from .serialization import day_fingerprint, dumps_pretty
+from .service import dispatch_day, health_probe
 from .settlement import settle
 
 
@@ -59,6 +61,10 @@ def _build_parser():
                                     help="metrics for a finished plan")
     summary_parser.add_argument("day")
     summary_parser.add_argument("plan")
+    serve_parser = sub.add_parser("serve", help="serve the HTTP API")
+    serve_parser.add_argument("--host", default="0.0.0.0")
+    serve_parser.add_argument("--port", type=int, default=8080)
+    sub.add_parser("health", help="probe Postgres and Redis")
     return parser
 
 
@@ -68,7 +74,7 @@ def main(argv=None):
     trail = AuditTrail(actor="cli")
     if args.command == "plan":
         day = _load(args.day)
-        plan = plan_day(day)
+        plan = dispatch_day(day)["plan"]
         trail.append("plan", {"day": day_fingerprint(day),
                               "totals": plan["totals"]})
         _emit(plan["totals"] if args.totals_only else plan)
@@ -88,6 +94,12 @@ def main(argv=None):
         day = normalize_day(_load(args.day), require_full_day=False)
         _emit(summarize_forecast(day))
         return 0
+    if args.command == "serve":
+        return serve_http(args.host, args.port)
+    if args.command == "health":
+        report = health_probe()
+        _emit(report)
+        return 0 if report["status"] == "ok" else 1
     if args.command == "summary":
         day = normalize_day(_load(args.day), require_full_day=False)
         _emit(plan_metrics(day, _load(args.plan)))

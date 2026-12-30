@@ -9,7 +9,7 @@
     M3 settlement, replay, behavior suite
      |
      v
-    M4 mutation run, isolated replay, audit, packaging
+    M4 mutation run, live checks, audit, packaging
 
 Module dependencies inside the package follow the same direction:
 ingest feeds the planner, storage, feeder, demand-response and carbon

@@ -1,17 +1,19 @@
 Empty submission: untouched schema v1 starter
 command: python3 -m unittest discover -s tests -v
 exit_code: 1
-tests_run: 89
-duration_seconds: 0.404
+tests_run: 98
+duration_seconds: 2.345
 
-test_compose_topology_is_multi_service_and_isolated (test_anti_cheat.PackagingTests.test_compose_topology_is_multi_service_and_isolated) ... ok
+test_compose_topology_is_live_and_isolated (test_anti_cheat.PackagingTests.test_compose_topology_is_live_and_isolated) ... ok
 test_license_and_provenance_grant_ai_use (test_anti_cheat.PackagingTests.test_license_and_provenance_grant_ai_use) ... ok
+test_lock_file_pins_real_permissive_drivers (test_anti_cheat.PackagingTests.test_lock_file_pins_real_permissive_drivers) ... ok
 test_milestone_dag_and_checkpoints_present (test_anti_cheat.PackagingTests.test_milestone_dag_and_checkpoints_present) ... ok
 test_no_credential_shaped_strings (test_anti_cheat.PackagingTests.test_no_credential_shaped_strings) ... ok
-test_requirements_pinned_and_permissive (test_anti_cheat.PackagingTests.test_requirements_pinned_and_permissive) ... ok
-test_solve_image_excludes_grading_artifacts (test_anti_cheat.PackagingTests.test_solve_image_excludes_grading_artifacts) ... ok
-test_starter_does_not_import_tests_or_solution (test_anti_cheat.PackagingTests.test_starter_does_not_import_tests_or_solution) ... ok
-test_two_distinct_solution_patches_exist (test_anti_cheat.PackagingTests.test_two_distinct_solution_patches_exist) ... ok
+test_no_fabricated_trial_artifacts (test_anti_cheat.PackagingTests.test_no_fabricated_trial_artifacts) ... ok
+test_solve_image_packages_only_the_workspace (test_anti_cheat.PackagingTests.test_solve_image_packages_only_the_workspace) ... ok
+test_starter_imports_stay_inside_the_allowlist (test_anti_cheat.PackagingTests.test_starter_imports_stay_inside_the_allowlist) ... ok
+test_starter_never_reaches_grading_paths (test_anti_cheat.PackagingTests.test_starter_never_reaches_grading_paths) ... ok
+test_two_genuinely_different_solution_patches (test_anti_cheat.PackagingTests.test_two_genuinely_different_solution_patches) ... ok
 test_checker_names_carbon_cap_violation (test_dispatch_behaviors.CheckerTests.test_checker_names_carbon_cap_violation) ... FAIL
 test_checker_names_cost_and_carbon_value_violations (test_dispatch_behaviors.CheckerTests.test_checker_names_cost_and_carbon_value_violations) ... ok
 test_checker_names_discharge_limit (test_dispatch_behaviors.CheckerTests.test_checker_names_discharge_limit) ... ok
@@ -68,6 +70,9 @@ test_dr_cap_sweep_respects_window (test_dispatch_behaviors.SweepTests.test_dr_ca
 test_forecast_revision_sweep_replan_valid_and_idempotent (test_dispatch_behaviors.SweepTests.test_forecast_revision_sweep_replan_valid_and_idempotent) ... ok
 test_load_factor_sweep_stays_valid (test_dispatch_behaviors.SweepTests.test_load_factor_sweep_stays_valid) ... ok
 test_seed_sweep_twenty_days_all_valid (test_dispatch_behaviors.SweepTests.test_seed_sweep_twenty_days_all_valid) ... FAIL
+test_health_reports_real_postgres_and_redis (test_live_integration.LiveIntegrationTests.test_health_reports_real_postgres_and_redis) ... skipped 'live infrastructure not configured'
+test_http_check_and_replay_endpoints (test_live_integration.LiveIntegrationTests.test_http_check_and_replay_endpoints) ... skipped 'live infrastructure not configured'
+test_plan_persists_rows_cache_and_http_contract (test_live_integration.LiveIntegrationTests.test_plan_persists_rows_cache_and_http_contract) ... skipped 'live infrastructure not configured'
 test_carbon_pacing_budget (test_platform_modules.FeederCarbonDrTests.test_carbon_pacing_budget) ... ok
 test_demand_response_window_and_need (test_platform_modules.FeederCarbonDrTests.test_demand_response_window_and_need) ... ok
 test_feeder_caps_and_ramp_bounds (test_platform_modules.FeederCarbonDrTests.test_feeder_caps_and_ramp_bounds) ... ok
@@ -80,7 +85,7 @@ test_checkpoint_verify_scripts_run (test_platform_modules.MetricsAndPackagingTes
 test_plan_metrics_and_compare (test_platform_modules.MetricsAndPackagingTests.test_plan_metrics_and_compare) ... ok
 test_source_tree_volume_and_module_count (test_platform_modules.MetricsAndPackagingTests.test_source_tree_volume_and_module_count) ... ok
 test_sql_init_scripts_cover_platform_tables (test_platform_modules.MetricsAndPackagingTests.test_sql_init_scripts_cover_platform_tables) ... ok
-test_cache_memory_ttl_and_resp_encoding (test_platform_modules.PersistenceTests.test_cache_memory_ttl_and_resp_encoding) ... ok
+test_cache_memory_ttl_without_configured_server (test_platform_modules.PersistenceTests.test_cache_memory_ttl_without_configured_server) ... ok
 test_parse_dsn_masks_password (test_platform_modules.PersistenceTests.test_parse_dsn_masks_password) ... ok
 test_postgres_store_rolls_back_on_failure (test_platform_modules.PersistenceTests.test_postgres_store_rolls_back_on_failure) ... ok
 test_postgres_store_writes_in_transactions (test_platform_modules.PersistenceTests.test_postgres_store_writes_in_transactions) ... ok
@@ -93,12 +98,16 @@ test_config_defaults_and_summary (test_platform_modules.UnitsAndConfigTests.test
 test_config_problems_named (test_platform_modules.UnitsAndConfigTests.test_config_problems_named) ... ok
 test_error_types_are_value_errors (test_platform_modules.UnitsAndConfigTests.test_error_types_are_value_errors) ... ok
 test_unit_helpers_exact (test_platform_modules.UnitsAndConfigTests.test_unit_helpers_exact) ... ok
+test_dispatch_day_heatwave_respects_every_limit (test_service_runtime.ServiceRuntimeTests.test_dispatch_day_heatwave_respects_every_limit) ... FAIL
+test_every_business_module_executes_at_runtime (test_service_runtime.ServiceRuntimeTests.test_every_business_module_executes_at_runtime) ... ok
+test_health_probe_without_configured_servers (test_service_runtime.ServiceRuntimeTests.test_health_probe_without_configured_servers) ... ok
+test_http_plan_and_health_over_tcp (test_service_runtime.ServiceRuntimeTests.test_http_plan_and_health_over_tcp) ... FAIL
 
 ======================================================================
 FAIL: test_checker_names_carbon_cap_violation (test_dispatch_behaviors.CheckerTests.test_checker_names_carbon_cap_violation)
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "/tmp/tmpdjhzr1p9/baseline/tests/test_dispatch_behaviors.py", line 379, in test_checker_names_carbon_cap_violation
+  File "/tmp/tmp11_qlmwp/baseline/tests/test_dispatch_behaviors.py", line 379, in test_checker_names_carbon_cap_violation
     self.assertIn("carbon_cap",
 AssertionError: 'carbon_cap' not found in []
 
@@ -106,7 +115,7 @@ AssertionError: 'carbon_cap' not found in []
 FAIL: test_checker_names_dr_violation (test_dispatch_behaviors.CheckerTests.test_checker_names_dr_violation)
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "/tmp/tmpdjhzr1p9/baseline/tests/test_dispatch_behaviors.py", line 332, in test_checker_names_dr_violation
+  File "/tmp/tmp11_qlmwp/baseline/tests/test_dispatch_behaviors.py", line 332, in test_checker_names_dr_violation
     self.assertIn("demand_response_cap",
 AssertionError: 'demand_response_cap' not found in []
 
@@ -114,7 +123,7 @@ AssertionError: 'demand_response_cap' not found in []
 FAIL: test_checker_names_ramp_violation (test_dispatch_behaviors.CheckerTests.test_checker_names_ramp_violation)
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "/tmp/tmpdjhzr1p9/baseline/tests/test_dispatch_behaviors.py", line 339, in test_checker_names_ramp_violation
+  File "/tmp/tmp11_qlmwp/baseline/tests/test_dispatch_behaviors.py", line 339, in test_checker_names_ramp_violation
     self.assertIn("ramp_limit", codes(validate_plan(day, plan)))
 AssertionError: 'ramp_limit' not found in ['energy_balance', 'carbon_value', 'cost_value', 'totals_mismatch']
 
@@ -122,7 +131,7 @@ AssertionError: 'ramp_limit' not found in ['energy_balance', 'carbon_value', 'co
 FAIL: test_checker_names_reserve_violation (test_dispatch_behaviors.CheckerTests.test_checker_names_reserve_violation)
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "/tmp/tmpdjhzr1p9/baseline/tests/test_dispatch_behaviors.py", line 355, in test_checker_names_reserve_violation
+  File "/tmp/tmp11_qlmwp/baseline/tests/test_dispatch_behaviors.py", line 355, in test_checker_names_reserve_violation
     self.assertIn("reserve_floor", codes(validate_plan(day, plan)))
 AssertionError: 'reserve_floor' not found in []
 
@@ -130,7 +139,7 @@ AssertionError: 'reserve_floor' not found in []
 FAIL: test_cli_settle_and_replay_roundtrip (test_dispatch_behaviors.CliTests.test_cli_settle_and_replay_roundtrip)
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "/tmp/tmpdjhzr1p9/baseline/tests/test_dispatch_behaviors.py", line 628, in test_cli_settle_and_replay_roundtrip
+  File "/tmp/tmp11_qlmwp/baseline/tests/test_dispatch_behaviors.py", line 628, in test_cli_settle_and_replay_roundtrip
     self.assertEqual(2, payload["schema_version"])
 AssertionError: 2 != 1
 
@@ -138,7 +147,7 @@ AssertionError: 2 != 1
 FAIL: test_normalize_rejects_boolean_energy (test_dispatch_behaviors.FixtureAndIngestTests.test_normalize_rejects_boolean_energy)
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "/tmp/tmpdjhzr1p9/baseline/tests/test_dispatch_behaviors.py", line 131, in test_normalize_rejects_boolean_energy
+  File "/tmp/tmp11_qlmwp/baseline/tests/test_dispatch_behaviors.py", line 131, in test_normalize_rejects_boolean_energy
     with self.assertRaises(ValueError):
 AssertionError: ValueError not raised
 
@@ -146,7 +155,7 @@ AssertionError: ValueError not raised
 FAIL: test_normalize_rejects_duplicate_index (test_dispatch_behaviors.FixtureAndIngestTests.test_normalize_rejects_duplicate_index)
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "/tmp/tmpdjhzr1p9/baseline/tests/test_dispatch_behaviors.py", line 122, in test_normalize_rejects_duplicate_index
+  File "/tmp/tmp11_qlmwp/baseline/tests/test_dispatch_behaviors.py", line 122, in test_normalize_rejects_duplicate_index
     with self.assertRaisesRegex(ValueError, "duplicate"):
 AssertionError: ValueError not raised
 
@@ -154,7 +163,7 @@ AssertionError: ValueError not raised
 FAIL: test_normalize_rejects_negative_load (test_dispatch_behaviors.FixtureAndIngestTests.test_normalize_rejects_negative_load)
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "/tmp/tmpdjhzr1p9/baseline/tests/test_dispatch_behaviors.py", line 126, in test_normalize_rejects_negative_load
+  File "/tmp/tmp11_qlmwp/baseline/tests/test_dispatch_behaviors.py", line 126, in test_normalize_rejects_negative_load
     with self.assertRaises(ValueError):
 AssertionError: ValueError not raised
 
@@ -162,7 +171,7 @@ AssertionError: ValueError not raised
 FAIL: test_normalize_rejects_reserve_above_capacity (test_dispatch_behaviors.FixtureAndIngestTests.test_normalize_rejects_reserve_above_capacity)
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "/tmp/tmpdjhzr1p9/baseline/tests/test_dispatch_behaviors.py", line 153, in test_normalize_rejects_reserve_above_capacity
+  File "/tmp/tmp11_qlmwp/baseline/tests/test_dispatch_behaviors.py", line 153, in test_normalize_rejects_reserve_above_capacity
     with self.assertRaises(ValueError):
 AssertionError: ValueError not raised
 
@@ -170,7 +179,7 @@ AssertionError: ValueError not raised
 FAIL: test_normalize_rejects_unknown_schema (test_dispatch_behaviors.FixtureAndIngestTests.test_normalize_rejects_unknown_schema)
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "/tmp/tmpdjhzr1p9/baseline/tests/test_dispatch_behaviors.py", line 149, in test_normalize_rejects_unknown_schema
+  File "/tmp/tmp11_qlmwp/baseline/tests/test_dispatch_behaviors.py", line 149, in test_normalize_rejects_unknown_schema
     with self.assertRaises(ValueError):
 AssertionError: ValueError not raised
 
@@ -178,7 +187,7 @@ AssertionError: ValueError not raised
 FAIL: test_normalize_upgrades_v1_day_with_defaults (test_dispatch_behaviors.FixtureAndIngestTests.test_normalize_upgrades_v1_day_with_defaults)
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "/tmp/tmpdjhzr1p9/baseline/tests/test_dispatch_behaviors.py", line 111, in test_normalize_upgrades_v1_day_with_defaults
+  File "/tmp/tmp11_qlmwp/baseline/tests/test_dispatch_behaviors.py", line 111, in test_normalize_upgrades_v1_day_with_defaults
     self.assertEqual(2, day["schema_version"])
 AssertionError: 2 != 1
 
@@ -186,7 +195,7 @@ AssertionError: 2 != 1
 FAIL: test_battery_covers_load_above_feeder_cap (test_dispatch_behaviors.PlannerBehaviorTests.test_battery_covers_load_above_feeder_cap)
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "/tmp/tmpdjhzr1p9/baseline/tests/test_dispatch_behaviors.py", line 227, in test_battery_covers_load_above_feeder_cap
+  File "/tmp/tmp11_qlmwp/baseline/tests/test_dispatch_behaviors.py", line 227, in test_battery_covers_load_above_feeder_cap
     self.assertEqual(3000, row["battery_wh"])
 AssertionError: 3000 != 0
 
@@ -194,7 +203,7 @@ AssertionError: 3000 != 0
 FAIL: test_carbon_cap_binds_and_curtailment_is_explicit (test_dispatch_behaviors.PlannerBehaviorTests.test_carbon_cap_binds_and_curtailment_is_explicit)
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "/tmp/tmpdjhzr1p9/baseline/tests/test_dispatch_behaviors.py", line 262, in test_carbon_cap_binds_and_curtailment_is_explicit
+  File "/tmp/tmp11_qlmwp/baseline/tests/test_dispatch_behaviors.py", line 262, in test_carbon_cap_binds_and_curtailment_is_explicit
     self.assertLessEqual(plan["totals"]["carbon_g"], 4000)
 AssertionError: 10000 not less than or equal to 4000
 
@@ -202,7 +211,7 @@ AssertionError: 10000 not less than or equal to 4000
 FAIL: test_dr_window_caps_grid_and_names_reason (test_dispatch_behaviors.PlannerBehaviorTests.test_dr_window_caps_grid_and_names_reason)
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "/tmp/tmpdjhzr1p9/baseline/tests/test_dispatch_behaviors.py", line 251, in test_dr_window_caps_grid_and_names_reason
+  File "/tmp/tmp11_qlmwp/baseline/tests/test_dispatch_behaviors.py", line 251, in test_dr_window_caps_grid_and_names_reason
     self.assertLessEqual(row["grid_wh"], 2000)
 AssertionError: 6000 not less than or equal to 2000
 
@@ -210,7 +219,7 @@ AssertionError: 6000 not less than or equal to 2000
 FAIL: test_ramp_limit_holds_across_load_step (test_dispatch_behaviors.PlannerBehaviorTests.test_ramp_limit_holds_across_load_step)
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "/tmp/tmpdjhzr1p9/baseline/tests/test_dispatch_behaviors.py", line 276, in test_ramp_limit_holds_across_load_step
+  File "/tmp/tmp11_qlmwp/baseline/tests/test_dispatch_behaviors.py", line 276, in test_ramp_limit_holds_across_load_step
     self.assertLessEqual(abs(row["grid_wh"] - previous), 1500)
 AssertionError: 7000 not less than or equal to 1500
 
@@ -218,7 +227,7 @@ AssertionError: 7000 not less than or equal to 1500
 FAIL: test_replan_rejects_bad_previous_plan (test_dispatch_behaviors.PlannerBehaviorTests.test_replan_rejects_bad_previous_plan)
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "/tmp/tmpdjhzr1p9/baseline/tests/test_dispatch_behaviors.py", line 312, in test_replan_rejects_bad_previous_plan
+  File "/tmp/tmp11_qlmwp/baseline/tests/test_dispatch_behaviors.py", line 312, in test_replan_rejects_bad_previous_plan
     with self.assertRaises(ValueError):
 AssertionError: ValueError not raised
 
@@ -226,7 +235,7 @@ AssertionError: ValueError not raised
 FAIL: test_reserve_floor_limits_discharge_and_records_curtailment (test_dispatch_behaviors.PlannerBehaviorTests.test_reserve_floor_limits_discharge_and_records_curtailment)
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "/tmp/tmpdjhzr1p9/baseline/tests/test_dispatch_behaviors.py", line 237, in test_reserve_floor_limits_discharge_and_records_curtailment
+  File "/tmp/tmp11_qlmwp/baseline/tests/test_dispatch_behaviors.py", line 237, in test_reserve_floor_limits_discharge_and_records_curtailment
     self.assertEqual(2000, row["soc_wh"])
 AssertionError: 2000 != 3500
 
@@ -234,7 +243,7 @@ AssertionError: 2000 != 3500
 FAIL: test_standard_day_respects_dr_reserve_and_ramp (test_dispatch_behaviors.PlannerBehaviorTests.test_standard_day_respects_dr_reserve_and_ramp)
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "/tmp/tmpdjhzr1p9/baseline/tests/test_dispatch_behaviors.py", line 187, in test_standard_day_respects_dr_reserve_and_ramp
+  File "/tmp/tmp11_qlmwp/baseline/tests/test_dispatch_behaviors.py", line 187, in test_standard_day_respects_dr_reserve_and_ramp
     self.assertLessEqual(row["grid_wh"], config["dr_cap_wh"])
 AssertionError: 5093 not less than or equal to 4600
 
@@ -242,7 +251,7 @@ AssertionError: 5093 not less than or equal to 4600
 FAIL: test_replay_rejects_soc_below_reserve_floor (test_dispatch_behaviors.SettlementAndReplayTests.test_replay_rejects_soc_below_reserve_floor)
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "/tmp/tmpdjhzr1p9/baseline/tests/test_dispatch_behaviors.py", line 493, in test_replay_rejects_soc_below_reserve_floor
+  File "/tmp/tmp11_qlmwp/baseline/tests/test_dispatch_behaviors.py", line 493, in test_replay_rejects_soc_below_reserve_floor
     with self.assertRaises(ValueError):
 AssertionError: ValueError not raised
 
@@ -250,7 +259,7 @@ AssertionError: ValueError not raised
 FAIL: test_replay_rejects_unknown_schema_and_negatives (test_dispatch_behaviors.SettlementAndReplayTests.test_replay_rejects_unknown_schema_and_negatives)
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "/tmp/tmpdjhzr1p9/baseline/tests/test_dispatch_behaviors.py", line 483, in test_replay_rejects_unknown_schema_and_negatives
+  File "/tmp/tmp11_qlmwp/baseline/tests/test_dispatch_behaviors.py", line 483, in test_replay_rejects_unknown_schema_and_negatives
     with self.assertRaises(ValueError):
 AssertionError: ValueError not raised
 
@@ -258,7 +267,7 @@ AssertionError: ValueError not raised
 FAIL: test_replay_v1_checkpoint_under_v2 (test_dispatch_behaviors.SettlementAndReplayTests.test_replay_v1_checkpoint_under_v2)
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "/tmp/tmpdjhzr1p9/baseline/tests/test_dispatch_behaviors.py", line 464, in test_replay_v1_checkpoint_under_v2
+  File "/tmp/tmp11_qlmwp/baseline/tests/test_dispatch_behaviors.py", line 464, in test_replay_v1_checkpoint_under_v2
     self.assertEqual(2, replayed["schema_version"])
 AssertionError: 2 != 1
 
@@ -266,7 +275,7 @@ AssertionError: 2 != 1
 FAIL: test_settlement_refuses_dr_violating_plan (test_dispatch_behaviors.SettlementAndReplayTests.test_settlement_refuses_dr_violating_plan)
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "/tmp/tmpdjhzr1p9/baseline/tests/test_dispatch_behaviors.py", line 457, in test_settlement_refuses_dr_violating_plan
+  File "/tmp/tmp11_qlmwp/baseline/tests/test_dispatch_behaviors.py", line 457, in test_settlement_refuses_dr_violating_plan
     with self.assertRaises(ValueError):
 AssertionError: ValueError not raised
 
@@ -274,7 +283,7 @@ AssertionError: ValueError not raised
 FAIL: test_settlement_refuses_tampered_plan (test_dispatch_behaviors.SettlementAndReplayTests.test_settlement_refuses_tampered_plan)
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "/tmp/tmpdjhzr1p9/baseline/tests/test_dispatch_behaviors.py", line 451, in test_settlement_refuses_tampered_plan
+  File "/tmp/tmp11_qlmwp/baseline/tests/test_dispatch_behaviors.py", line 451, in test_settlement_refuses_tampered_plan
     with self.assertRaises(ValueError):
 AssertionError: ValueError not raised
 
@@ -282,7 +291,7 @@ AssertionError: ValueError not raised
 FAIL: test_carbon_cap_sweep_never_exceeds_cap (test_dispatch_behaviors.SweepTests.test_carbon_cap_sweep_never_exceeds_cap)
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "/tmp/tmpdjhzr1p9/baseline/tests/test_dispatch_behaviors.py", line 533, in test_carbon_cap_sweep_never_exceeds_cap
+  File "/tmp/tmp11_qlmwp/baseline/tests/test_dispatch_behaviors.py", line 533, in test_carbon_cap_sweep_never_exceeds_cap
     self.assertLessEqual(plan["totals"]["carbon_g"], cap)
 AssertionError: 154147 not less than or equal to 60000
 
@@ -290,7 +299,7 @@ AssertionError: 154147 not less than or equal to 60000
 FAIL: test_checkpoint_replay_roundtrip_v1_to_v2 (test_dispatch_behaviors.SweepTests.test_checkpoint_replay_roundtrip_v1_to_v2)
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "/tmp/tmpdjhzr1p9/baseline/tests/test_dispatch_behaviors.py", line 562, in test_checkpoint_replay_roundtrip_v1_to_v2
+  File "/tmp/tmp11_qlmwp/baseline/tests/test_dispatch_behaviors.py", line 562, in test_checkpoint_replay_roundtrip_v1_to_v2
     self.assertEqual(2, again["schema_version"])
 AssertionError: 2 != 1
 
@@ -298,7 +307,7 @@ AssertionError: 2 != 1
 FAIL: test_dr_cap_sweep_respects_window (test_dispatch_behaviors.SweepTests.test_dr_cap_sweep_respects_window)
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "/tmp/tmpdjhzr1p9/baseline/tests/test_dispatch_behaviors.py", line 542, in test_dr_cap_sweep_respects_window
+  File "/tmp/tmp11_qlmwp/baseline/tests/test_dispatch_behaviors.py", line 542, in test_dr_cap_sweep_respects_window
     self.assertLessEqual(row["grid_wh"], cap)
 AssertionError: 5093 not less than or equal to 2500
 
@@ -306,11 +315,31 @@ AssertionError: 5093 not less than or equal to 2500
 FAIL: test_seed_sweep_twenty_days_all_valid (test_dispatch_behaviors.SweepTests.test_seed_sweep_twenty_days_all_valid)
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "/tmp/tmpdjhzr1p9/baseline/tests/test_dispatch_behaviors.py", line 511, in test_seed_sweep_twenty_days_all_valid
+  File "/tmp/tmp11_qlmwp/baseline/tests/test_dispatch_behaviors.py", line 511, in test_seed_sweep_twenty_days_all_valid
     self.assertLessEqual(row["grid_wh"],
 AssertionError: 5357 not less than or equal to 4600
 
+======================================================================
+FAIL: test_dispatch_day_heatwave_respects_every_limit (test_service_runtime.ServiceRuntimeTests.test_dispatch_day_heatwave_respects_every_limit)
 ----------------------------------------------------------------------
-Ran 89 tests in 0.311s
+Traceback (most recent call last):
+  File "/tmp/tmp11_qlmwp/baseline/tests/test_service_runtime.py", line 61, in test_dispatch_day_heatwave_respects_every_limit
+    assert_plan_respects_limits(self, day, result["plan"])
+  File "/tmp/tmp11_qlmwp/baseline/tests/test_service_runtime.py", line 36, in assert_plan_respects_limits
+    case.assertLessEqual(row["grid_wh"], config["dr_cap_wh"])
+AssertionError: 7289 not less than or equal to 4600
 
-FAILED (failures=27)
+======================================================================
+FAIL: test_http_plan_and_health_over_tcp (test_service_runtime.ServiceRuntimeTests.test_http_plan_and_health_over_tcp)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/tmp11_qlmwp/baseline/tests/test_service_runtime.py", line 94, in test_http_plan_and_health_over_tcp
+    assert_plan_respects_limits(self, day, result["plan"])
+  File "/tmp/tmp11_qlmwp/baseline/tests/test_service_runtime.py", line 36, in assert_plan_respects_limits
+    case.assertLessEqual(row["grid_wh"], config["dr_cap_wh"])
+AssertionError: 7289 not less than or equal to 4600
+
+----------------------------------------------------------------------
+Ran 98 tests in 2.226s
+
+FAILED (failures=29, skipped=3)

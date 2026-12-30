@@ -20,7 +20,7 @@ def main():
     assert checkpoint["schema_version"] == 1
     assert checkpoint["soc_wh"] == 14000
     assert checkpoint["interval_index"] == 0
-    day = load("environment/fixtures/day_seed_16935.json")
+    day = load("fixtures/day_seed_16935.json")
     assert len(day["intervals"]) == 96
     assert [row["index"] for row in day["intervals"]] == list(range(96))
     assert day["config"]["dr_start"] == 72

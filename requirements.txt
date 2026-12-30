@@ -1,4 +1,0 @@
-# Optional test runner pin. The canonical offline verifier uses the
-# Python standard library unittest runner, so the solve image installs
-# nothing. pytest is MIT licensed; see PROVENANCE.md for the SPDX table.
-pytest==8.3.4

@@ -35,10 +35,14 @@ def apply_patch(root, patch_rel):
 
 def run_tests(root):
     env = dict(os.environ)
+    for name in ("REQUIRE_LIVE_INFRA", "PGHOST", "REDIS_HOST",
+                 "API_BASE_URL"):
+        env.pop(name, None)
+    env["PYTHONDONTWRITEBYTECODE"] = "1"
     env["PYTHONPATH"] = os.path.join(root, "src")
     started = time.monotonic()
     result = subprocess.run(
-        [sys.executable, "-m", "unittest", "discover", "-s", "tests", "-v"],
+        [sys.executable, "-B", "-m", "unittest", "discover", "-s", "tests", "-v"],
         cwd=root, env=env, capture_output=True, text=True, timeout=600)
     duration = time.monotonic() - started
     output = result.stdout + result.stderr

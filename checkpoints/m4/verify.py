@@ -20,7 +20,7 @@ def main():
         checkpoint = json.load(handle)
     assert checkpoint["milestone_id"] == "M4"
     compose = read("docker-compose.yml")
-    assert "postgres:16-alpine" in compose
+    assert "postgres:16.4-alpine" in compose
     assert "redis:7.2-alpine" in compose
     assert "internal: true" in compose
     assert "healthcheck" in compose

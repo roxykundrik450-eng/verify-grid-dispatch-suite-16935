@@ -579,7 +579,7 @@ class CliTests(unittest.TestCase):
 
     def test_cli_plan_totals_for_seeded_day(self):
         result = self.run_cli(
-            "plan", "environment/fixtures/day_seed_16935.json",
+            "plan", "fixtures/day_seed_16935.json",
             "--totals-only")
         self.assertEqual(0, result.returncode, result.stderr)
         totals = json.loads(result.stdout)
@@ -622,7 +622,7 @@ class CliTests(unittest.TestCase):
             self.assertTrue(json.loads(settled.stdout)["balanced"])
         replayed = self.run_cli(
             "replay", "examples/checkpoint_v1.json",
-            "environment/fixtures/day_seed_16935.json")
+            "fixtures/day_seed_16935.json")
         self.assertEqual(0, replayed.returncode, replayed.stderr)
         payload = json.loads(replayed.stdout)
         self.assertEqual(2, payload["schema_version"])

@@ -1,5 +1,5 @@
 name: verify-grid-dispatch-suite
-version: "1.0.0"
+version: "3.0.0"
 description: >-
   Evolve a day-ahead microgrid dispatcher when a demand-response event
   and a carbon cap arrive mid-horizon, without breaking battery reserve,
@@ -21,6 +21,7 @@ environment:
     - /tests
     - /solution
     - /checkpoints
+    - /audit
     - /verification
 instruction: instruction.md
 starter: src/grid_dispatch
@@ -31,22 +32,26 @@ solution:
   reference_patch: solution/reference.patch
   alternative_patch: solution/alt_impl.patch
 services:
-  postgres: postgres:16-alpine
-  redis: redis:7.2-alpine
+  db: postgres:16.4-alpine
+  cache: redis:7.2-alpine
+  api: python:3.12.8-slim-bookworm
   solve: python:3.12.8-slim-bookworm
+  verify: python:3.12.8-slim-bookworm
   db_init: db/init
+  drivers: requirements.lock
 tests:
   command: python3 -m unittest discover -s tests -v
   behavior_suite: tests/test_dispatch_behaviors.py
   platform_suite: tests/test_platform_modules.py
   anti_cheat_suite: tests/test_anti_cheat.py
+  live_suite: tests/test_live_integration.py
+  live_command: docker compose run --rm verify
 verification:
   entrypoint: verification/run_all.sh
   manifest: verification/SHA256SUMS
   mutation_report: verification/mutation_report.json
 milestones:
   dag: milestones/DAG.json
-  trace: milestones/trace.jsonl
   checkpoints:
     - checkpoints/m1
     - checkpoints/m2
@@ -58,7 +63,7 @@ acceptance_criteria:
   - Reference solution passes grading; empty submission fails.
   - Tests validated by mutation testing with a recorded report.
   - Milestone breakdown, dependency graph and per-milestone checkpoints.
-  - One isolated replay and anti-cheating audit recorded before delivery.
+  - Live Postgres, Redis and HTTP integration checks pass under compose verify.
   - Source and licensing statement with AI training and evaluation grant.
 timeouts:
   agent_seconds: 14400

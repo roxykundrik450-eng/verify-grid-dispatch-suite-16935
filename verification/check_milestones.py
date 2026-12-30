@@ -1,10 +1,10 @@
-"""Milestone, DAG, checkpoint and trace verification.
+"""Milestone, DAG and checkpoint verification.
 
 Run against a tree where the reference patch is applied (run_all.sh
 does this) so checkpoint replay uses the schema v2 implementation.
 Proves the DAG is acyclic, M1 to M4 checkpoints exist with the required
-fields, the trace carries timing and token records, and the schema v1
-M1 snapshot replays under v2 with its values preserved.
+fields and executable verify scripts, and the schema v1 M1 snapshot
+replays under v2 with its values preserved.
 """
 
 import argparse
@@ -25,6 +25,7 @@ def main():
     parser.add_argument("--root", default=".")
     parser.add_argument("--out", default="")
     parser.add_argument("--evidence-root", default="")
+    parser.add_argument("--out-dir", default="")
     args = parser.parse_args()
     root = os.path.abspath(args.root)
     evidence_root = os.path.abspath(args.evidence_root) if args.evidence_root else root
@@ -75,42 +76,18 @@ def main():
         if not os.path.exists(os.path.join(
                 root, "checkpoints/m%d/README.md" % number)):
             problems.append("checkpoints/m%d/README.md missing" % number)
-        verify_script = os.path.join(
-            root, "checkpoints/m%d/verify.py" % number)
-        if not os.access(verify_script, os.X_OK):
-            problems.append(
-                "checkpoints/m%d/verify.py missing or not executable"
-                % number)
+        for script_name in ("verify.py", "verify.sh"):
+            verify_script = os.path.join(
+                root, "checkpoints/m%d/%s" % (number, script_name))
+            if not os.access(verify_script, os.X_OK):
+                problems.append(
+                    "checkpoints/m%d/%s missing or not executable"
+                    % (number, script_name))
     for node in dag["milestones"]:
         checkpoint_path = os.path.join(root, node.get("checkpoint", ""))
         if not os.path.isdir(checkpoint_path):
             problems.append(
                 "%s checkpoint is not a directory path" % node["id"])
-
-    trace_path = os.path.join(root, "milestones", "trace.jsonl")
-    with open(trace_path, encoding="utf-8") as handle:
-        trace = [json.loads(line) for line in handle if line.strip()]
-    traced = {entry.get("milestone_id") for entry in trace}
-    if traced != {"M1", "M2", "M3", "M4"}:
-        problems.append("trace must cover M1..M4, got %s" % sorted(
-            str(item) for item in traced))
-    for entry in trace:
-        for field in ("timestamp", "wait_ms", "input_tokens",
-                      "output_tokens", "milestone_id"):
-            if field not in entry:
-                problems.append("trace entry missing %s" % field)
-        timestamp = entry.get("timestamp", "")
-        if not (isinstance(timestamp, str)
-                and timestamp.endswith("Z") and "T" in timestamp):
-            problems.append("trace timestamp is not ISO-8601 UTC")
-        if not isinstance(entry.get("wait_ms"), (int, float)) \
-                or isinstance(entry.get("wait_ms"), bool):
-            problems.append("trace wait_ms is not a number")
-        for field in ("input_tokens", "output_tokens"):
-            value = entry.get(field)
-            if not isinstance(value, int) or isinstance(value, bool) \
-                    or value < 0:
-                problems.append("trace %s is not a nonnegative int" % field)
 
     sys.path.insert(0, os.path.join(root, "src"))
     from grid_dispatch import generate_day, replay_checkpoint
@@ -130,18 +107,21 @@ def main():
         "dag_acyclic": acyclic,
         "topological_order": visited,
         "checkpoints": ["checkpoints/m%d" % n for n in (1, 2, 3, 4)],
-        "trace_entries": len(trace),
         "m1_v1_checkpoint_replay": replayed,
         "replay_ok": replay_ok,
         "problems": problems,
         "passed": not problems,
     }
-    print("milestones passed=%s acyclic=%s trace=%d replay_ok=%s" % (
-        report["passed"], acyclic, len(trace), replay_ok))
+    print("milestones passed=%s acyclic=%s replay_ok=%s" % (
+        report["passed"], acyclic, replay_ok))
     for problem in problems:
         print("problem: %s" % problem)
-    if args.out:
-        with open(args.out, "w", encoding="utf-8") as handle:
+    out = args.out
+    if args.out_dir:
+        os.makedirs(args.out_dir, exist_ok=True)
+        out = out or os.path.join(args.out_dir, "milestones_report.json")
+    if out:
+        with open(out, "w", encoding="utf-8") as handle:
             json.dump(report, handle, indent=2)
             handle.write("\n")
     return 0 if report["passed"] else 1

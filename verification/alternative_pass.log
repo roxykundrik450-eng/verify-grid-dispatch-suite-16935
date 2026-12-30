@@ -1,17 +1,19 @@
 Alternative evolution applied from solution/alt_impl.patch
 command: python3 -m unittest discover -s tests -v
 exit_code: 0
-tests_run: 89
-duration_seconds: 0.461
+tests_run: 98
+duration_seconds: 2.631
 
-test_compose_topology_is_multi_service_and_isolated (test_anti_cheat.PackagingTests.test_compose_topology_is_multi_service_and_isolated) ... ok
+test_compose_topology_is_live_and_isolated (test_anti_cheat.PackagingTests.test_compose_topology_is_live_and_isolated) ... ok
 test_license_and_provenance_grant_ai_use (test_anti_cheat.PackagingTests.test_license_and_provenance_grant_ai_use) ... ok
+test_lock_file_pins_real_permissive_drivers (test_anti_cheat.PackagingTests.test_lock_file_pins_real_permissive_drivers) ... ok
 test_milestone_dag_and_checkpoints_present (test_anti_cheat.PackagingTests.test_milestone_dag_and_checkpoints_present) ... ok
 test_no_credential_shaped_strings (test_anti_cheat.PackagingTests.test_no_credential_shaped_strings) ... ok
-test_requirements_pinned_and_permissive (test_anti_cheat.PackagingTests.test_requirements_pinned_and_permissive) ... ok
-test_solve_image_excludes_grading_artifacts (test_anti_cheat.PackagingTests.test_solve_image_excludes_grading_artifacts) ... ok
-test_starter_does_not_import_tests_or_solution (test_anti_cheat.PackagingTests.test_starter_does_not_import_tests_or_solution) ... ok
-test_two_distinct_solution_patches_exist (test_anti_cheat.PackagingTests.test_two_distinct_solution_patches_exist) ... ok
+test_no_fabricated_trial_artifacts (test_anti_cheat.PackagingTests.test_no_fabricated_trial_artifacts) ... ok
+test_solve_image_packages_only_the_workspace (test_anti_cheat.PackagingTests.test_solve_image_packages_only_the_workspace) ... ok
+test_starter_imports_stay_inside_the_allowlist (test_anti_cheat.PackagingTests.test_starter_imports_stay_inside_the_allowlist) ... ok
+test_starter_never_reaches_grading_paths (test_anti_cheat.PackagingTests.test_starter_never_reaches_grading_paths) ... ok
+test_two_genuinely_different_solution_patches (test_anti_cheat.PackagingTests.test_two_genuinely_different_solution_patches) ... ok
 test_checker_names_carbon_cap_violation (test_dispatch_behaviors.CheckerTests.test_checker_names_carbon_cap_violation) ... ok
 test_checker_names_cost_and_carbon_value_violations (test_dispatch_behaviors.CheckerTests.test_checker_names_cost_and_carbon_value_violations) ... ok
 test_checker_names_discharge_limit (test_dispatch_behaviors.CheckerTests.test_checker_names_discharge_limit) ... ok
@@ -68,6 +70,9 @@ test_dr_cap_sweep_respects_window (test_dispatch_behaviors.SweepTests.test_dr_ca
 test_forecast_revision_sweep_replan_valid_and_idempotent (test_dispatch_behaviors.SweepTests.test_forecast_revision_sweep_replan_valid_and_idempotent) ... ok
 test_load_factor_sweep_stays_valid (test_dispatch_behaviors.SweepTests.test_load_factor_sweep_stays_valid) ... ok
 test_seed_sweep_twenty_days_all_valid (test_dispatch_behaviors.SweepTests.test_seed_sweep_twenty_days_all_valid) ... ok
+test_health_reports_real_postgres_and_redis (test_live_integration.LiveIntegrationTests.test_health_reports_real_postgres_and_redis) ... skipped 'live infrastructure not configured'
+test_http_check_and_replay_endpoints (test_live_integration.LiveIntegrationTests.test_http_check_and_replay_endpoints) ... skipped 'live infrastructure not configured'
+test_plan_persists_rows_cache_and_http_contract (test_live_integration.LiveIntegrationTests.test_plan_persists_rows_cache_and_http_contract) ... skipped 'live infrastructure not configured'
 test_carbon_pacing_budget (test_platform_modules.FeederCarbonDrTests.test_carbon_pacing_budget) ... ok
 test_demand_response_window_and_need (test_platform_modules.FeederCarbonDrTests.test_demand_response_window_and_need) ... ok
 test_feeder_caps_and_ramp_bounds (test_platform_modules.FeederCarbonDrTests.test_feeder_caps_and_ramp_bounds) ... ok
@@ -80,7 +85,7 @@ test_checkpoint_verify_scripts_run (test_platform_modules.MetricsAndPackagingTes
 test_plan_metrics_and_compare (test_platform_modules.MetricsAndPackagingTests.test_plan_metrics_and_compare) ... ok
 test_source_tree_volume_and_module_count (test_platform_modules.MetricsAndPackagingTests.test_source_tree_volume_and_module_count) ... ok
 test_sql_init_scripts_cover_platform_tables (test_platform_modules.MetricsAndPackagingTests.test_sql_init_scripts_cover_platform_tables) ... ok
-test_cache_memory_ttl_and_resp_encoding (test_platform_modules.PersistenceTests.test_cache_memory_ttl_and_resp_encoding) ... ok
+test_cache_memory_ttl_without_configured_server (test_platform_modules.PersistenceTests.test_cache_memory_ttl_without_configured_server) ... ok
 test_parse_dsn_masks_password (test_platform_modules.PersistenceTests.test_parse_dsn_masks_password) ... ok
 test_postgres_store_rolls_back_on_failure (test_platform_modules.PersistenceTests.test_postgres_store_rolls_back_on_failure) ... ok
 test_postgres_store_writes_in_transactions (test_platform_modules.PersistenceTests.test_postgres_store_writes_in_transactions) ... ok
@@ -93,8 +98,12 @@ test_config_defaults_and_summary (test_platform_modules.UnitsAndConfigTests.test
 test_config_problems_named (test_platform_modules.UnitsAndConfigTests.test_config_problems_named) ... ok
 test_error_types_are_value_errors (test_platform_modules.UnitsAndConfigTests.test_error_types_are_value_errors) ... ok
 test_unit_helpers_exact (test_platform_modules.UnitsAndConfigTests.test_unit_helpers_exact) ... ok
+test_dispatch_day_heatwave_respects_every_limit (test_service_runtime.ServiceRuntimeTests.test_dispatch_day_heatwave_respects_every_limit) ... ok
+test_every_business_module_executes_at_runtime (test_service_runtime.ServiceRuntimeTests.test_every_business_module_executes_at_runtime) ... ok
+test_health_probe_without_configured_servers (test_service_runtime.ServiceRuntimeTests.test_health_probe_without_configured_servers) ... ok
+test_http_plan_and_health_over_tcp (test_service_runtime.ServiceRuntimeTests.test_http_plan_and_health_over_tcp) ... ok
 
 ----------------------------------------------------------------------
-Ran 89 tests in 0.369s
+Ran 98 tests in 2.515s
 
-OK
+OK (skipped=3)

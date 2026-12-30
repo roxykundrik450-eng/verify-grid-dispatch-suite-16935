@@ -24,6 +24,6 @@ Apply either patch from the repository root:
     bash solution/solve.sh /path/to/workspace
     ALT=1 bash solution/solve.sh /path/to/workspace
 
-`apply_patch.py` is a pure standard library unified diff applier, so
+`apply_patch.py` is a standard library unified diff applier, so
 the slim grading image needs no version control or patch binaries.
 Then run `python3 -m unittest discover -s tests -v`.

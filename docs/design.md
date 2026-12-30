@@ -22,10 +22,12 @@ import ceilings. The curtailment ledger names the binding limit for
 every shortfall. Audit entries form a hash chain, the Postgres
 adapter writes days, plans, settlements, checkpoints and audit rows
 in transactions against the schema in `db/init/`, the plan cache
-keys finished plans by forecast fingerprint with a Redis wire
-encoding and an in-process fallback, and metrics report plan quality
-without feeding back into planning. Compose runs postgres and redis
-with healthchecks on an internal network beside the solve service.
+keys finished plans by forecast fingerprint in a real Redis server
+when one is configured, and metrics report plan quality without
+feeding back into planning. The service module wires every business
+module into one dispatch flow and the HTTP module exposes it on a
+TCP socket. Compose runs db, cache, api, solve and verify services
+with healthchecks on an internal bridge network.
 
 ## Decisions
 
@@ -53,7 +55,7 @@ with healthchecks on an internal network beside the solve service.
    a single-pass checker; the alternative is price-quantile with
    backward ceiling propagation, a rule-registry checker, ledger
    settlement and migration-chain replay.
-9. Patch application is standard library only. The slim grading
+9. Patch application uses only the standard library. The slim grading
    image carries no version control or patch binaries, so
    `solution/apply_patch.py` parses and verifies unified diffs
    itself before writing.

@@ -1,33 +1,40 @@
-ignore_demand_response_cap rejected=True exit=1 tests=89 failed=14
+ignore_demand_response_cap rejected=True exit=1 tests=98 failed=17
   failing: test_carbon_cap_sweep_never_exceeds_cap
   failing: test_cli_check_accepts_reference_plan_and_rejects_tampered
   failing: test_cli_plan_totals_for_seeded_day
   failing: test_cli_settle_and_replay_roundtrip
+  failing: test_dispatch_day_heatwave_respects_every_limit
   failing: test_dr_cap_sweep_respects_window
   failing: test_dr_window_caps_grid_and_names_reason
+  failing: test_every_business_module_executes_at_runtime
   failing: test_feeder_caps_and_ramp_bounds
   failing: test_forecast_revision_sweep_replan_valid_and_idempotent
+  failing: test_http_plan_and_health_over_tcp
   failing: test_load_factor_sweep_stays_valid
   failing: test_replan_after_forecast_revision_stays_valid
   failing: test_seed_sweep_twenty_days_all_valid
   failing: test_settlement_reconciles_standard_day
   failing: test_standard_day_plan_is_valid
   failing: test_standard_day_respects_dr_reserve_and_ramp
-drop_spinning_reserve rejected=True exit=1 tests=89 failed=9
+drop_spinning_reserve rejected=True exit=1 tests=98 failed=11
   failing: test_battery_charge_discharge_respect_floor_and_cap
   failing: test_checker_names_reserve_violation
   failing: test_config_defaults_and_summary
   failing: test_config_problems_named
+  failing: test_dispatch_day_heatwave_respects_every_limit
+  failing: test_http_plan_and_health_over_tcp
   failing: test_plan_metrics_and_compare
   failing: test_replay_rejects_soc_below_reserve_floor
   failing: test_reserve_floor_limits_discharge_and_records_curtailment
   failing: test_seed_sweep_twenty_days_all_valid
   failing: test_standard_day_respects_dr_reserve_and_ramp
-ignore_carbon_cap rejected=True exit=1 tests=89 failed=3
+ignore_carbon_cap rejected=True exit=1 tests=98 failed=5
   failing: test_carbon_cap_binds_and_curtailment_is_explicit
   failing: test_carbon_cap_sweep_never_exceeds_cap
+  failing: test_dispatch_day_heatwave_respects_every_limit
+  failing: test_http_plan_and_health_over_tcp
   failing: test_load_factor_sweep_stays_valid
-truncate_settlement_units rejected=True exit=1 tests=89 failed=2
+truncate_settlement_units rejected=True exit=1 tests=98 failed=2
   failing: test_manual_valid_plan_passes
   failing: test_settlement_integer_floor_rounding_exact
 negative controls rejected 4/4

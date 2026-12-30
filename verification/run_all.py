@@ -111,20 +111,11 @@ def main():
     spdx_args = ["--root", ROOT]
     if write_logs:
         spdx_args += ["--out-json", os.path.join(
-            ROOT, "verification", "spdx_inventory.json"),
+            ROOT, "spdx_inventory.json"),
             "--out-md", os.path.join(
                 ROOT, "verification", "spdx_inventory.md")]
     if run_script("scan_spdx.py", spdx_args) != 0:
         failures.append("SPDX scan failed")
-
-    trial_args = ["--root", ROOT]
-    if write_logs:
-        trial_args += ["--out-log", os.path.join(
-            ROOT, "verification", "model_trial_log.jsonl"),
-            "--out-report", os.path.join(
-                ROOT, "verification", "model_trial_report.md")]
-    if run_script("model_trial.py", trial_args) != 0:
-        failures.append("isolated replay failed")
 
     container_args = ["--root", ROOT]
     if write_logs:

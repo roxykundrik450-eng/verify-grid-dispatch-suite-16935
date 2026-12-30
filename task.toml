@@ -1,5 +1,5 @@
 # Harbor task descriptor, mirroring task.yaml for TOML based tooling.
-version = "1.0"
+version = "3.0.0"
 
 [metadata]
 name = "verify-grid-dispatch-suite"
@@ -36,12 +36,14 @@ reference_patch = "solution/reference.patch"
 alternative_patch = "solution/alt_impl.patch"
 
 [services]
-postgres = "postgres:16-alpine"
-redis = "redis:7.2-alpine"
+db = "postgres:16.4-alpine"
+cache = "redis:7.2-alpine"
+api = "python:3.12.8-slim-bookworm"
 solve = "python:3.12.8-slim-bookworm"
+verify = "python:3.12.8-slim-bookworm"
+drivers = "requirements.lock"
 db_init = "db/init"
 
 [milestones]
 dag = "milestones/DAG.json"
-trace = "milestones/trace.jsonl"
 checkpoints = ["checkpoints/m1", "checkpoints/m2", "checkpoints/m3", "checkpoints/m4"]

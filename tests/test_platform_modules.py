@@ -18,7 +18,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "src"))
 from grid_dispatch import generate_day, plan_day  # noqa: E402
 from grid_dispatch.audit import AuditTrail, verify_chain  # noqa: E402
 from grid_dispatch.cache_store import (  # noqa: E402
-    PlanCache, day_cache_key, encode_command)
+    PlanCache, connect_redis, day_cache_key)
 from grid_dispatch.carbon import (  # noqa: E402
     CarbonBudget, ceiling_for_budget_wh, pacing_budget_g)
 from grid_dispatch.config import (  # noqa: E402
@@ -273,7 +273,7 @@ class PersistenceTests(unittest.TestCase):
             store.save_plan(1, plan_day(generate_day()))
         self.assertEqual(1, connection.rollbacks)
 
-    def test_cache_memory_ttl_and_resp_encoding(self):
+    def test_cache_memory_ttl_without_configured_server(self):
         now = [100.0]
         cache = PlanCache(ttl_seconds=60, clock=lambda: now[0])
         day = generate_day()
@@ -287,9 +287,9 @@ class PersistenceTests(unittest.TestCase):
         cache.put(day, plan)
         cache.invalidate(day)
         self.assertIsNone(cache.get(day))
-        encoded = encode_command("PING")
-        self.assertEqual(b"*1\r\n$4\r\nPING\r\n", encoded)
         self.assertEqual("memory", cache.stats()["backend"])
+        self.assertFalse(cache.ping())
+        self.assertTrue(callable(connect_redis))
 
     def test_serialization_envelope_roundtrip(self):
         payload = {"totals": {"grid_wh": 10}}
@@ -320,6 +320,9 @@ class RecordingCursor:
     def fetchone(self):
         return (1,)
 
+    def close(self):
+        pass
+
 
 class RecordingConnection:
     def __init__(self, fail_on=None):
@@ -338,6 +341,9 @@ class RecordingConnection:
 
     def rollback(self):
         self.rollbacks += 1
+
+    def close(self):
+        pass
 
 
 class MetricsAndPackagingTests(unittest.TestCase):
@@ -377,6 +383,11 @@ class MetricsAndPackagingTests(unittest.TestCase):
                                     capture_output=True, text=True)
             self.assertEqual(0, result.returncode, result.stderr)
             self.assertIn("M%d" % number, result.stdout)
+            shell = os.path.join(
+                ROOT, "checkpoints", "m%d" % number, "verify.sh")
+            result = subprocess.run(["sh", shell], cwd=ROOT,
+                                    capture_output=True, text=True)
+            self.assertEqual(0, result.returncode, result.stderr)
 
     def test_source_tree_volume_and_module_count(self):
         src = os.path.join(ROOT, "src", "grid_dispatch")
@@ -386,7 +397,7 @@ class MetricsAndPackagingTests(unittest.TestCase):
         total = sum(os.path.getsize(os.path.join(src, name))
                     for name in modules)
         self.assertGreaterEqual(len(modules), 14)
-        self.assertGreaterEqual(total, 48000)
+        self.assertGreaterEqual(total, 55000)
 
 
 if __name__ == "__main__":

@@ -11,6 +11,6 @@ against the reference implementation.
 
 Evidence:
 
-- `environment/fixtures/day_seed_16935.json`
+- `fixtures/day_seed_16935.json`
 - `src/grid_dispatch/fixtures.py`
 - `checkpoints/m1/verify.py`

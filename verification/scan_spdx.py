@@ -1,8 +1,10 @@
-"""SPDX inventory and copyleft scan.
+"""SPDX inventory and copyleft scan for the live infrastructure stack.
 
-Parses the pinned dependency file, checks the base image pin, walks
-the package imports to prove the runtime is standard library only, and
-fails if a copyleft license identifier appears in a dependency file.
+Parses requirements.lock, checks the base image pin, walks starter
+imports against the standard library catalogue plus the two real
+drivers, and fails if a copyleft license identifier appears in a
+dependency file. Output goes to explicit paths or to --out-dir so
+read-only verification runs never dirty the tree.
 """
 
 import argparse
@@ -13,7 +15,14 @@ import re
 import sys
 
 KNOWN_LICENSES = {
-    "pytest": "MIT",
+    "pg8000": ("BSD-3-Clause", "direct Postgres DB-API driver"),
+    "redis": ("MIT", "direct Redis client"),
+    "asn1crypto": ("MIT", "transitive dependency of scramp"),
+    "python-dateutil": ("Apache-2.0 OR BSD-3-Clause",
+                        "transitive dependency of pg8000"),
+    "scramp": ("BSD-3-Clause", "transitive dependency of pg8000"),
+    "tzdata": ("Apache-2.0",
+               "transitive dependency of python-dateutil"),
 }
 COPYLEFT = ("GPL", "AGPL", "LGPL", "MPL", "EUPL", "CDDL")
 
@@ -23,35 +32,39 @@ def main():
     parser.add_argument("--root", default=".")
     parser.add_argument("--out-json", default="")
     parser.add_argument("--out-md", default="")
+    parser.add_argument("--out-dir", default="")
     args = parser.parse_args()
     root = os.path.abspath(args.root)
     problems = []
 
     dependencies = []
-    with open(os.path.join(root, "requirements.txt"),
+    with open(os.path.join(root, "requirements.lock"),
               encoding="utf-8") as handle:
         for line in handle:
             line = line.strip()
             if not line or line.startswith("#"):
                 continue
-            match = re.match(r"([A-Za-z0-9_.-]+)==([A-Za-z0-9_.!+-]+)$", line)
+            match = re.match(r"([A-Za-z0-9_.-]+)==([A-Za-z0-9_.!+-]+)$",
+                             line)
             if not match:
                 problems.append("unpinned dependency: %s" % line)
                 continue
             name, version = match.groups()
-            license_id = KNOWN_LICENSES.get(name.lower())
-            if license_id is None:
+            known = KNOWN_LICENSES.get(name.lower())
+            if known is None:
                 problems.append("no SPDX license recorded for %s" % name)
+                known = (None, "unrecorded")
             dependencies.append({"name": name, "version": version,
-                                 "spdx": license_id,
-                                 "role": "optional test runner pin"})
+                                 "spdx": known[0], "role": known[1]})
 
-    with open(os.path.join(root, "Dockerfile"), encoding="utf-8") as handle:
-        dockerfile = handle.read()
+    with open(os.path.join(root, "Dockerfile"), encoding="utf-8") as fh:
+        dockerfile = fh.read()
     base = re.search(r"^FROM (\S+)$", dockerfile, re.M)
     base_image = base.group(1) if base else ""
     if base_image != "python:3.12.8-slim-bookworm":
         problems.append("base image is not the pinned python image")
+    if "pip install --no-cache-dir -r requirements.lock" not in dockerfile:
+        problems.append("Dockerfile does not install requirements.lock")
 
     imports = set()
     src = os.path.join(root, "src")
@@ -69,13 +82,13 @@ def main():
                 elif isinstance(node, ast.ImportFrom):
                     if node.level == 0 and node.module:
                         imports.add(node.module.split(".")[0])
-    stdlib = sys.stdlib_module_names
-    external = sorted(name for name in imports
-                      if name not in stdlib and name != "grid_dispatch")
+    allowed = sys.stdlib_module_names | {"pg8000", "redis",
+                                         "grid_dispatch"}
+    external = sorted(name for name in imports if name not in allowed)
     if external:
-        problems.append("non-stdlib runtime imports: %s" % external)
+        problems.append("unapproved runtime imports: %s" % external)
 
-    for rel in ("requirements.txt", "Dockerfile", "docker-compose.yml"):
+    for rel in ("requirements.lock", "Dockerfile", "docker-compose.yml"):
         with open(os.path.join(root, rel), encoding="utf-8") as handle:
             text = handle.read()
         for identifier in COPYLEFT:
@@ -86,35 +99,46 @@ def main():
     inventory = {
         "components": [
             {"name": "verify-grid-dispatch-suite original material",
-             "version": "1.0.0", "spdx": "MIT",
+             "version": "3.0.0", "spdx": "MIT",
              "role": "task, starter, solutions, verifier"},
             {"name": "Python", "version": "3.12.8", "spdx": "PSF-2.0",
              "role": "runtime and standard library"},
             {"name": "python base image slim-bookworm",
              "version": "3.12.8", "spdx": "PSF-2.0",
              "role": "pinned solve image, " + base_image},
-            {"name": "postgres alpine image", "version": "16",
+            {"name": "postgres alpine image", "version": "16.4",
              "spdx": "PostgreSQL",
-             "role": "compose database service, postgres:16-alpine"},
+             "role": "compose db service, postgres:16.4-alpine"},
             {"name": "redis alpine image", "version": "7.2",
              "spdx": "BSD-3-Clause",
              "role": "compose cache service, redis:7.2-alpine"},
         ] + dependencies,
         "runtime_imports": sorted(imports),
-        "external_runtime_imports": external,
+        "external_runtime_imports": sorted(
+            name for name in imports
+            if name not in sys.stdlib_module_names
+            and name != "grid_dispatch"),
         "copyleft_dependencies": [],
         "problems": problems,
         "passed": not problems,
     }
     print("spdx passed=%s components=%d external_imports=%s" % (
-        inventory["passed"], len(inventory["components"]), external))
-    for problem in problems:
-        print("problem: %s" % problem)
-    if args.out_json:
-        with open(args.out_json, "w", encoding="utf-8") as handle:
+        inventory["passed"], len(inventory["components"]),
+        inventory["external_runtime_imports"]))
+
+    out_json = args.out_json
+    out_md = args.out_md
+    if args.out_dir:
+        os.makedirs(args.out_dir, exist_ok=True)
+        out_json = out_json or os.path.join(args.out_dir,
+                                            "spdx_inventory.json")
+        out_md = out_md or os.path.join(args.out_dir,
+                                        "spdx_inventory.md")
+    if out_json:
+        with open(out_json, "w", encoding="utf-8") as handle:
             json.dump(inventory, handle, indent=2)
             handle.write("\n")
-    if args.out_md:
+    if out_md:
         lines = ["# SPDX inventory", "",
                  "Generated by `verification/scan_spdx.py`. "
                  "Zero copyleft dependencies.", "",
@@ -127,7 +151,7 @@ def main():
         lines.append("")
         lines.append("Runtime imports: %s."
                      % ", ".join(inventory["runtime_imports"]))
-        with open(args.out_md, "w", encoding="utf-8") as handle:
+        with open(out_md, "w", encoding="utf-8") as handle:
             handle.write("\n".join(lines) + "\n")
     return 0 if inventory["passed"] else 1
 

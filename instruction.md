@@ -23,13 +23,30 @@ without breaking the rules that already held.
 8. Platform modules surround the core pipeline: `config.py`,
    `forecast.py`, `storage.py` with battery state and degradation
    accounting, `feeder.py`, `demand_response.py`, `carbon.py`,
-   `curtailment.py`, `audit.py`, `postgres_store.py`,
-   `cache_store.py`, `metrics.py`, `serialization.py`, `errors.py`
-   and the JSON command line interface in `cli.py`. The core business
-   modules are Python standard library only with no network use.
-9. `db/init/` holds the Postgres schema, seed and view scripts, and
-   `docker-compose.yml` runs postgres, redis and the solve service
-   on an internal network with healthchecks.
+   `curtailment.py`, `audit.py`, `metrics.py`, `serialization.py`,
+   `errors.py`, the JSON command line interface in `cli.py`, the
+   runtime wiring in `service.py` and the HTTP front door in
+   `http_service.py`. The service entry point imports and calls
+   every business module on each dispatch run.
+9. Persistence is real infrastructure. `postgres_store.py` connects
+   through the pg8000 DB-API driver when `PGHOST` is set and writes
+   days, plans, settlements, checkpoints and audit rows in
+   transactions. `cache_store.py` connects through the redis-py
+   client when `REDIS_HOST` is set and stores finished plans with a
+   TTL. The in-process cache map exists only when no cache host is
+   configured. `http_service.py` listens on a real TCP socket with
+   ThreadingHTTPServer and serves `/health`, `/plan`, `/check`,
+   `/settle` and `/replay`. The health endpoint runs a Postgres
+   SELECT 1 and a Redis PING against the configured servers.
+10. `db/init/` holds the Postgres schema, seed and view scripts for
+    PostgreSQL 16.4. `docker-compose.yml` runs db, cache, api, solve
+    and verify services on an internal bridge network with
+    healthchecks. The verify service sets `PGHOST=db`,
+    `REDIS_HOST=cache`, `API_BASE_URL=http://api:8080` and
+    `REQUIRE_LIVE_INFRA=1`, so the live integration suite reads rows
+    back from Postgres, keys back from Redis and plans back over
+    HTTP. Drivers are pinned in `requirements.lock` and installed
+    into the image at build time.
 
 ## Contract
 
@@ -91,7 +108,10 @@ floor that fits inside the battery.
 ## Rules
 
 Work only in `src/grid_dispatch/`. Do not modify tests, fixture
-semantics, database scripts or verification artifacts. No network, no
-external solver, no real grid data. Keep the public API stable while
-the behavior suite moves from the current service behavior to the
-schema v2 contract above.
+semantics, database scripts or verification artifacts. Use only the
+pinned drivers in `requirements.lock` plus the Python standard
+library, no external solver and no real grid data. Keep the public
+API stable, including the HTTP endpoints and the environment
+variable names, while the behavior suite moves from the current
+service behavior to the schema v2 contract above. Connections to
+Postgres and Redis must be closed in finally blocks.

@@ -18,7 +18,6 @@
     "checkpoints/m3",
     "checkpoints/m4"
   ],
-  "trace_entries": 4,
   "m1_v1_checkpoint_replay": {
     "schema_version": 2,
     "replayed_from_schema_version": 1,
