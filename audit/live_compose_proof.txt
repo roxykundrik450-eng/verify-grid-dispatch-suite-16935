@@ -1,0 +1,57 @@
+# Live Docker Verification Proof (#16935 V3.0.0)
+
+- Static AST Reachability: {'pkg': 'grid_dispatch', 'entries': ['checker', 'cli', 'fixtures', 'http_service', 'ingest', 'planner', 'replay', 'service', 'settlement'], 'total_modules': 23, 'reachable_count': 23, 'orphans': []}
+- Exact Duplicate Code/SQL Files: 0
+- Compose Services: ['db', 'cache', 'api', 'solve', 'verify'] (valid=True, drivers_match=True)
+- Patch Divergence (`reference.patch` vs `alt_impl.patch`): SequenceMatcher = 0.117
+- Solve Container Isolation: True
+
+## NOP (Untouched Starter)
+- runner: live_docker_compose
+- verify_rc: 1
+- tail:
+st recent call last):
+  File "/workspace/tests/test_service_runtime.py", line 94, in test_http_plan_and_health_over_tcp
+    assert_plan_respects_limits(self, day, result["plan"])
+  File "/workspace/tests/test_service_runtime.py", line 36, in assert_plan_respects_limits
+    case.assertLessEqual(row["grid_wh"], config["dr_cap_wh"])
+AssertionError: 7289 not less than or equal to 4600
+
+----------------------------------------------------------------------
+Ran 98 tests in 9.293s
+
+FAILED (failures=30)
+
+## Oracle Reference Solution
+- runner: live_docker_compose
+- verify_rc: 0
+- live_pg_proof:
+14
+809
+- live_redis_proof:
+3
+total_commands_processed:57
+keyspace_hits:10
+keyspace_misses:1
+- tail:
+t_every_business_module_executes_at_runtime (test_service_runtime.ServiceRuntimeTests.test_every_business_module_executes_at_runtime) ... ok
+test_health_probe_without_configured_servers (test_service_runtime.ServiceRuntimeTests.test_health_probe_without_configured_servers) ... ok
+test_http_plan_and_health_over_tcp (test_service_runtime.ServiceRuntimeTests.test_http_plan_and_health_over_tcp) ... ok
+
+----------------------------------------------------------------------
+Ran 98 tests in 10.970s
+
+OK
+
+## Alternative Independent Solution
+- runner: live_docker_compose
+- verify_rc: 0
+- tail:
+t_every_business_module_executes_at_runtime (test_service_runtime.ServiceRuntimeTests.test_every_business_module_executes_at_runtime) ... ok
+test_health_probe_without_configured_servers (test_service_runtime.ServiceRuntimeTests.test_health_probe_without_configured_servers) ... ok
+test_http_plan_and_health_over_tcp (test_service_runtime.ServiceRuntimeTests.test_http_plan_and_health_over_tcp) ... ok
+
+----------------------------------------------------------------------
+Ran 98 tests in 10.205s
+
+OK
