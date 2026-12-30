@@ -6,6 +6,8 @@ Usage from the repository root:
     PYTHONPATH=src python3 -m grid_dispatch settle day.json plan.json
     PYTHONPATH=src python3 -m grid_dispatch check day.json plan.json
     PYTHONPATH=src python3 -m grid_dispatch replay checkpoint.json day.json
+    PYTHONPATH=src python3 -m grid_dispatch forecast day.json
+    PYTHONPATH=src python3 -m grid_dispatch summary day.json plan.json
 
 All input and output is JSON. The check command exits nonzero and
 prints every violation when a plan breaks the contract.
@@ -15,9 +17,14 @@ import argparse
 import json
 import sys
 
+from .audit import AuditTrail
 from .checker import validate_plan
+from .forecast import summarize_forecast
+from .ingest import normalize_day
+from .metrics import plan_metrics
 from .planner import plan_day
 from .replay import replay_checkpoint
+from .serialization import day_fingerprint, dumps_pretty
 from .settlement import settle
 
 
@@ -27,10 +34,10 @@ def _load(path):
 
 
 def _emit(payload):
-    print(json.dumps(payload, indent=2, sort_keys=True))
+    sys.stdout.write(dumps_pretty(payload))
 
 
-def main(argv=None):
+def _build_parser():
     parser = argparse.ArgumentParser(prog="grid_dispatch")
     sub = parser.add_subparsers(dest="command", required=True)
     plan_parser = sub.add_parser("plan", help="plan one dispatch day")
@@ -45,10 +52,25 @@ def main(argv=None):
     replay_parser = sub.add_parser("replay", help="replay a checkpoint")
     replay_parser.add_argument("checkpoint")
     replay_parser.add_argument("day", nargs="?")
-    args = parser.parse_args(argv)
+    forecast_parser = sub.add_parser("forecast",
+                                     help="summarize a forecast day")
+    forecast_parser.add_argument("day")
+    summary_parser = sub.add_parser("summary",
+                                    help="metrics for a finished plan")
+    summary_parser.add_argument("day")
+    summary_parser.add_argument("plan")
+    return parser
 
+
+def main(argv=None):
+    """Run one dispatch command and return its exit code."""
+    args = _build_parser().parse_args(argv)
+    trail = AuditTrail(actor="cli")
     if args.command == "plan":
-        plan = plan_day(_load(args.day))
+        day = _load(args.day)
+        plan = plan_day(day)
+        trail.append("plan", {"day": day_fingerprint(day),
+                              "totals": plan["totals"]})
         _emit(plan["totals"] if args.totals_only else plan)
         return 0
     if args.command == "settle":
@@ -61,6 +83,14 @@ def main(argv=None):
     if args.command == "replay":
         day = _load(args.day) if args.day else None
         _emit(replay_checkpoint(_load(args.checkpoint), day))
+        return 0
+    if args.command == "forecast":
+        day = normalize_day(_load(args.day), require_full_day=False)
+        _emit(summarize_forecast(day))
+        return 0
+    if args.command == "summary":
+        day = normalize_day(_load(args.day), require_full_day=False)
+        _emit(plan_metrics(day, _load(args.plan)))
         return 0
     return 2
 

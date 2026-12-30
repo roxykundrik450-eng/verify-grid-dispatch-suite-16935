@@ -15,7 +15,7 @@ compose_file = "docker-compose.yml"
 base_image = "python:3.12.8-slim-bookworm"
 cpus = 2
 memory_mb = 4096
-network = "none-at-runtime"
+network = "internal-compose-network"
 solve_workspace = "/app"
 
 [agent]
@@ -30,8 +30,16 @@ entrypoint = "tests/test.sh"
 
 [solution]
 entrypoint = "solution/solve.sh"
+alternative_entrypoint = "ALT=1 bash solution/solve.sh"
+patch_applier = "solution/apply_patch.py"
 reference_patch = "solution/reference.patch"
 alternative_patch = "solution/alt_impl.patch"
+
+[services]
+postgres = "postgres:16-alpine"
+redis = "redis:7.2-alpine"
+solve = "python:3.12.8-slim-bookworm"
+db_init = "db/init"
 
 [milestones]
 dag = "milestones/DAG.json"

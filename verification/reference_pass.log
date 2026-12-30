@@ -1,10 +1,10 @@
 Reference evolution applied from solution/reference.patch
 command: python3 -m unittest discover -s tests -v
 exit_code: 0
-tests_run: 64
-duration_seconds: 0.380
+tests_run: 89
+duration_seconds: 0.489
 
-test_compose_builds_solve_service_only (test_anti_cheat.PackagingTests.test_compose_builds_solve_service_only) ... ok
+test_compose_topology_is_multi_service_and_isolated (test_anti_cheat.PackagingTests.test_compose_topology_is_multi_service_and_isolated) ... ok
 test_license_and_provenance_grant_ai_use (test_anti_cheat.PackagingTests.test_license_and_provenance_grant_ai_use) ... ok
 test_milestone_dag_and_checkpoints_present (test_anti_cheat.PackagingTests.test_milestone_dag_and_checkpoints_present) ... ok
 test_no_credential_shaped_strings (test_anti_cheat.PackagingTests.test_no_credential_shaped_strings) ... ok
@@ -68,8 +68,33 @@ test_dr_cap_sweep_respects_window (test_dispatch_behaviors.SweepTests.test_dr_ca
 test_forecast_revision_sweep_replan_valid_and_idempotent (test_dispatch_behaviors.SweepTests.test_forecast_revision_sweep_replan_valid_and_idempotent) ... ok
 test_load_factor_sweep_stays_valid (test_dispatch_behaviors.SweepTests.test_load_factor_sweep_stays_valid) ... ok
 test_seed_sweep_twenty_days_all_valid (test_dispatch_behaviors.SweepTests.test_seed_sweep_twenty_days_all_valid) ... ok
+test_carbon_pacing_budget (test_platform_modules.FeederCarbonDrTests.test_carbon_pacing_budget) ... ok
+test_demand_response_window_and_need (test_platform_modules.FeederCarbonDrTests.test_demand_response_window_and_need) ... ok
+test_feeder_caps_and_ramp_bounds (test_platform_modules.FeederCarbonDrTests.test_feeder_caps_and_ramp_bounds) ... ok
+test_audit_chain_verifies_and_detects_edits (test_platform_modules.LedgerAuditForecastTests.test_audit_chain_verifies_and_detects_edits) ... ok
+test_binding_reason_names_tightest_limit (test_platform_modules.LedgerAuditForecastTests.test_binding_reason_names_tightest_limit) ... ok
+test_curtailment_ledger_grouping (test_platform_modules.LedgerAuditForecastTests.test_curtailment_ledger_grouping) ... ok
+test_forecast_helpers_and_revision (test_platform_modules.LedgerAuditForecastTests.test_forecast_helpers_and_revision) ... ok
+test_scenarios_week_and_v1_shape (test_platform_modules.LedgerAuditForecastTests.test_scenarios_week_and_v1_shape) ... ok
+test_checkpoint_verify_scripts_run (test_platform_modules.MetricsAndPackagingTests.test_checkpoint_verify_scripts_run) ... ok
+test_plan_metrics_and_compare (test_platform_modules.MetricsAndPackagingTests.test_plan_metrics_and_compare) ... ok
+test_source_tree_volume_and_module_count (test_platform_modules.MetricsAndPackagingTests.test_source_tree_volume_and_module_count) ... ok
+test_sql_init_scripts_cover_platform_tables (test_platform_modules.MetricsAndPackagingTests.test_sql_init_scripts_cover_platform_tables) ... ok
+test_cache_memory_ttl_and_resp_encoding (test_platform_modules.PersistenceTests.test_cache_memory_ttl_and_resp_encoding) ... ok
+test_parse_dsn_masks_password (test_platform_modules.PersistenceTests.test_parse_dsn_masks_password) ... ok
+test_postgres_store_rolls_back_on_failure (test_platform_modules.PersistenceTests.test_postgres_store_rolls_back_on_failure) ... ok
+test_postgres_store_writes_in_transactions (test_platform_modules.PersistenceTests.test_postgres_store_writes_in_transactions) ... ok
+test_serialization_envelope_roundtrip (test_platform_modules.PersistenceTests.test_serialization_envelope_roundtrip) ... ok
+test_battery_apply_signed_rows (test_platform_modules.StorageTests.test_battery_apply_signed_rows) ... ok
+test_battery_charge_discharge_respect_floor_and_cap (test_platform_modules.StorageTests.test_battery_charge_discharge_respect_floor_and_cap) ... ok
+test_battery_ramp_limit (test_platform_modules.StorageTests.test_battery_ramp_limit) ... ok
+test_degradation_accounting (test_platform_modules.StorageTests.test_degradation_accounting) ... ok
+test_config_defaults_and_summary (test_platform_modules.UnitsAndConfigTests.test_config_defaults_and_summary) ... ok
+test_config_problems_named (test_platform_modules.UnitsAndConfigTests.test_config_problems_named) ... ok
+test_error_types_are_value_errors (test_platform_modules.UnitsAndConfigTests.test_error_types_are_value_errors) ... ok
+test_unit_helpers_exact (test_platform_modules.UnitsAndConfigTests.test_unit_helpers_exact) ... ok
 
 ----------------------------------------------------------------------
-Ran 64 tests in 0.311s
+Ran 89 tests in 0.403s
 
 OK

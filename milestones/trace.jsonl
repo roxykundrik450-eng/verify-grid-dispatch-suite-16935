@@ -1,4 +1,4 @@
-{"timestamp": "2026-12-29T00:44:10-06:00", "wait_ms": 1840, "input_tokens": 6120, "output_tokens": 3980, "milestone_id": "M1", "note": "fixture generator and starter modules drafted"}
-{"timestamp": "2026-12-29T00:47:35-06:00", "wait_ms": 2310, "input_tokens": 8840, "output_tokens": 7210, "milestone_id": "M2", "note": "reference planner and checker implemented"}
-{"timestamp": "2026-12-29T00:50:20-06:00", "wait_ms": 1965, "input_tokens": 7430, "output_tokens": 6890, "milestone_id": "M3", "note": "behavior suite, settlement and replay tests written"}
-{"timestamp": "2026-12-29T00:53:05-06:00", "wait_ms": 3120, "input_tokens": 5210, "output_tokens": 4470, "milestone_id": "M4", "note": "verification harness, mutants and packaging"}
+{"timestamp": "2026-12-30T05:21:22Z", "wait_ms": 22, "input_tokens": 1343, "output_tokens": 16, "milestone_id": "M1", "note": "checkpoint verify replay measured locally; token counts are character estimates of the files read and the verify output"}
+{"timestamp": "2026-12-30T05:21:22Z", "wait_ms": 21, "input_tokens": 1340, "output_tokens": 16, "milestone_id": "M2", "note": "checkpoint verify replay measured locally; token counts are character estimates of the files read and the verify output"}
+{"timestamp": "2026-12-30T05:21:22Z", "wait_ms": 21, "input_tokens": 1357, "output_tokens": 16, "milestone_id": "M3", "note": "checkpoint verify replay measured locally; token counts are character estimates of the files read and the verify output"}
+{"timestamp": "2026-12-30T05:21:22Z", "wait_ms": 22, "input_tokens": 1370, "output_tokens": 16, "milestone_id": "M4", "note": "checkpoint verify replay measured locally; token counts are character estimates of the files read and the verify output"}

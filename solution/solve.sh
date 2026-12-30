@@ -1,13 +1,20 @@
 #!/bin/sh
-# Apply the reference evolution to the starter workspace.
-# Run from the repository root (or /app inside a grading harness that
-# mounts the full package). Uses git apply when available and falls
-# back to patch, so no network or extra tooling is required.
+# Apply a schema v2 dispatch implementation to a workspace tree.
+# Usage:
+#   bash solution/solve.sh [target_root]
+#   ALT=1 bash solution/solve.sh [target_root]
+# Without a target argument the repository root is patched. The patch
+# applier is pure Python standard library, so no version control or
+# patch binaries are required in the grading image.
 set -eu
-cd "$(dirname "$0")/.."
-if command -v git >/dev/null 2>&1; then
-    git apply solution/reference.patch
+script_dir=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
+target_root=${1:-$(dirname -- "$script_dir")}
+if [ "${ALT:-0}" = "1" ]; then
+    patch_file="$script_dir/alt_impl.patch"
+    label="alternative"
 else
-    patch -p1 < solution/reference.patch
+    patch_file="$script_dir/reference.patch"
+    label="reference"
 fi
-echo "reference dispatch evolution applied"
+python3 "$script_dir/apply_patch.py" "$patch_file" "$target_root"
+echo "$label dispatch evolution applied to $target_root"

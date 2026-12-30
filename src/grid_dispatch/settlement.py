@@ -1,11 +1,26 @@
-"""Settlement export, schema v1 starter.
+"""Settlement export for finished dispatch plans.
 
-The starter trusts the plan totals. The evolved settlement must recompute
-every interval in integer units and refuse a plan that does not reconcile.
+Finance settles a plan interval by interval in milli-currency units.
+The export lists every interval with its grid energy, carbon and cost
+taken from the plan rows, and carries the plan totals as the headline
+figures for the settlement run.
 """
 
 
+def _settlement_lines(plan):
+    lines = []
+    for row in plan.get("intervals", []):
+        lines.append({
+            "index": row["index"],
+            "grid_wh": row["grid_wh"],
+            "carbon_g": row["carbon_g"],
+            "cost_milli": row["cost_milli"],
+        })
+    return lines
+
+
 def settle(day, plan):
+    """Export settlement figures for a finished plan."""
     totals = plan.get("totals", {})
     return {
         "schema_version": 2,
@@ -15,5 +30,5 @@ def settle(day, plan):
         "curtailed_wh": totals.get("curtailed_wh", 0),
         "balanced": True,
         "difference_milli": 0,
-        "lines": [],
+        "lines": _settlement_lines(plan),
     }

@@ -1,180 +1,138 @@
-diff -ruN a/src/grid_dispatch/checker.py b/src/grid_dispatch/checker.py
---- a/src/grid_dispatch/checker.py	2026-12-29 06:43:05.996575632 +0000
-+++ b/src/grid_dispatch/checker.py	2026-12-29 06:47:04.711197919 +0000
-@@ -1,20 +1,102 @@
--"""Independent plan checker, schema v1 starter.
-+"""Independent plan checker for schema v2.
+--- a/src/grid_dispatch/checker.py
++++ b/src/grid_dispatch/checker.py
+@@ -1,14 +1,15 @@
+ """Independent plan checker for the dispatch service.
  
--Only feeder capacity and interval count are checked so far. The evolved
--checker must prove every constraint the planner claims to respect.
-+The checker trusts nothing the planner computed. It recomputes state of
-+charge evolution, the energy balance, integer cost and carbon, totals
-+and curtailment records from the day alone, and names every violation
-+with a stable code and interval index.
+-The checker recomputes the plan from the forecast day instead of
+-trusting planner arithmetic: interval order, feeder rating, energy
+-balance, state of charge evolution, charge and discharge limits,
+-integer cost and carbon values, totals and curtailment records.
+-Violations carry stable codes with the interval index attached.
++The checker trusts nothing the planner computed. It recomputes state
++of charge evolution, the reserve floor, feeder and demand-response
++caps, ramp movement, the energy balance, integer cost and carbon,
++the day carbon cap, totals and curtailment records from the forecast
++day alone, and names every violation with a stable code and the
++interval index attached.
  """
  
 -from .ingest import normalize_day
+-from .units import interval_carbon_g, interval_cost_milli
 +from .ingest import dr_cap_for, normalize_day
 +from .units import interval_carbon_g, interval_cost_milli, soc_floor_wh
-+
-+_ROW_FIELDS = ("index", "grid_wh", "battery_wh", "soc_wh", "curtailed_wh",
-+               "spill_wh", "carbon_g", "cost_milli")
  
- 
- def validate_plan(day, plan):
-     day = normalize_day(day, require_full_day=False)
-+    config = day["config"]
-     violations = []
--    rows = plan.get("intervals", [])
-+    if not isinstance(plan, dict):
-+        return ["plan_not_mapping"]
-+    if plan.get("schema_version") != 2:
-+        violations.append("schema_version:%r" % (plan.get("schema_version"),))
-+    rows = plan.get("intervals")
-+    if not isinstance(rows, list):
-+        return violations + ["intervals_not_list"]
+ _ROW_FIELDS = ("index", "grid_wh", "battery_wh", "soc_wh",
+                "curtailed_wh", "spill_wh", "carbon_g", "cost_milli")
+@@ -38,7 +39,10 @@
+         return violations + ["intervals_not_list"]
      if len(rows) != len(day["intervals"]):
          violations.append("interval_count:%d" % len(rows))
--    feeder = day["config"].get("feeder_cap_wh", 0)
--    for row in rows:
--        if row.get("grid_wh", 0) > feeder:
--            violations.append("feeder_cap:%d" % row.get("index", -1))
-+    floor = soc_floor_wh(config)
-+    soc = config["initial_soc_wh"]
-+    previous_grid = config["initial_grid_wh"]
-+    carbon_total = 0
-+    for position, row in enumerate(rows):
-+        if position >= len(day["intervals"]):
-+            break
-+        source = day["intervals"][position]
-+        index = source["index"]
-+        if not isinstance(row, dict) or any(
-+                isinstance(row.get(f), bool) or not isinstance(row.get(f), int)
-+                for f in _ROW_FIELDS):
-+            violations.append("row_fields:%d" % index)
-+            continue
-+        if row["index"] != index:
-+            violations.append("index_order:%d" % index)
-+        grid = row["grid_wh"]
-+        battery = row["battery_wh"]
-+        if grid < 0:
-+            violations.append("grid_negative:%d" % index)
-+        if grid > config["feeder_cap_wh"]:
-+            violations.append("feeder_cap:%d" % index)
-+        cap = dr_cap_for(day, source)
-+        if cap is not None and grid > cap:
++    floor_wh = soc_floor_wh(config)
+     soc_wh = config["initial_soc_wh"]
++    previous_grid_wh = config["initial_grid_wh"]
++    carbon_total_g = 0
+     for position, row in enumerate(rows):
+         if position >= len(day["intervals"]):
+             break
+@@ -55,6 +59,11 @@
+             violations.append("grid_negative:%d" % index)
+         if grid_wh > config["feeder_cap_wh"]:
+             violations.append("feeder_cap:%d" % index)
++        cap_wh = dr_cap_for(day, source)
++        if cap_wh is not None and grid_wh > cap_wh:
 +            violations.append("demand_response_cap:%d" % index)
-+        if abs(grid - previous_grid) > config["ramp_wh"]:
++        if abs(grid_wh - previous_grid_wh) > config["ramp_wh"]:
 +            violations.append("ramp_limit:%d" % index)
-+        if battery > config["max_discharge_wh"]:
-+            violations.append("discharge_limit:%d" % index)
-+        if battery < -config["max_charge_wh"]:
-+            violations.append("charge_limit:%d" % index)
-+        soc = soc - battery
-+        if row["soc_wh"] != soc:
-+            violations.append("soc_evolution:%d" % index)
-+        if soc < floor:
+         if battery_wh > config["max_discharge_wh"]:
+             violations.append("discharge_limit:%d" % index)
+         if battery_wh < -config["max_charge_wh"]:
+@@ -62,6 +71,8 @@
+         soc_wh = soc_wh - battery_wh
+         if row["soc_wh"] != soc_wh:
+             violations.append("soc_evolution:%d" % index)
++        if soc_wh < floor_wh:
 +            violations.append("reserve_floor:%d" % index)
-+        if soc > config["battery_capacity_wh"]:
-+            violations.append("soc_capacity:%d" % index)
-+        net = source["load_wh"] - source["solar_wh"]
-+        if grid + battery + row["curtailed_wh"] - row["spill_wh"] != net:
-+            violations.append("energy_balance:%d" % index)
-+        if row["curtailed_wh"] < 0 or row["spill_wh"] < 0:
-+            violations.append("negative_flow:%d" % index)
-+        if row["curtailed_wh"] > 0 and row["spill_wh"] > 0:
-+            violations.append("curtail_and_spill:%d" % index)
-+        if row["carbon_g"] != interval_carbon_g(
-+                grid, source["carbon_g_per_kwh"]):
-+            violations.append("carbon_value:%d" % index)
-+        if row["cost_milli"] != interval_cost_milli(
-+                grid, source["price_milli_per_kwh"]):
-+            violations.append("cost_value:%d" % index)
-+        carbon_total += row["carbon_g"]
-+        previous_grid = grid
-+    if carbon_total > config["carbon_cap_g"]:
-+        violations.append("carbon_cap:%d" % carbon_total)
-+    totals = plan.get("totals", {})
-+    for key in ("grid_wh", "carbon_g", "cost_milli", "curtailed_wh"):
-+        if totals.get(key) != sum(r.get(key, 0) for r in rows
-+                                  if isinstance(r, dict)):
-+            violations.append("totals_mismatch:%s" % key)
-+    expected = [(r["index"], r["curtailed_wh"]) for r in rows
-+                if isinstance(r, dict) and r.get("curtailed_wh", 0) > 0]
-+    records = plan.get("curtailments")
-+    if not isinstance(records, list):
-+        violations.append("curtailment_records_missing")
-+    else:
-+        actual = [(r.get("index"), r.get("curtailed_wh"))
-+                  for r in records if isinstance(r, dict)]
-+        if actual != expected:
-+            violations.append("curtailment_records_mismatch")
-+        for record in records:
-+            if not isinstance(record, dict) or not record.get("reason"):
-+                violations.append("curtailment_reason_missing")
-     return violations
-diff -ruN a/src/grid_dispatch/ingest.py b/src/grid_dispatch/ingest.py
---- a/src/grid_dispatch/ingest.py	2026-12-29 06:43:05.996700159 +0000
-+++ b/src/grid_dispatch/ingest.py	2026-12-29 06:47:04.711104188 +0000
-@@ -1,20 +1,113 @@
--"""Forecast ingestion, schema v1.
+         if soc_wh > config["battery_capacity_wh"]:
+             violations.append("soc_capacity:%d" % index)
+         net_wh = source["load_wh"] - source["solar_wh"]
+@@ -78,6 +89,10 @@
+         if row["cost_milli"] != interval_cost_milli(
+                 grid_wh, source["price_milli_per_kwh"]):
+             violations.append("cost_value:%d" % index)
++        carbon_total_g += row["carbon_g"]
++        previous_grid_wh = grid_wh
++    if carbon_total_g > config["carbon_cap_g"]:
++        violations.append("carbon_cap:%d" % carbon_total_g)
+     totals = plan.get("totals", {})
+     for key in ("grid_wh", "carbon_g", "cost_milli", "curtailed_wh"):
+         if totals.get(key) != sum(row.get(key, 0) for row in rows
+--- a/src/grid_dispatch/ingest.py
++++ b/src/grid_dispatch/ingest.py
+@@ -1,68 +1,110 @@
+-"""Forecast ingestion for the feeder dispatch service.
 +"""Forecast ingestion with schema v1 to v2 upgrade.
  
--Starter state before the evolution: intervals are sorted and passed
--through. Schema v2 fields (demand-response caps, carbon intensity) and
--strict validation are part of the task, see instruction.md.
-+Schema v2 adds per-interval carbon intensity and demand-response caps,
-+plus reserve, ramp and carbon-cap config. A v1 day upgrades with explicit
-+defaults: carbon intensity 0, no demand-response cap, reserve 0 and an
-+unbounded carbon cap, so old checkpoints and forecasts keep replaying.
-+Validation is strict because every later stage trusts these integers.
+-Forecast files arrive as JSON mappings with a site config and a list
+-of quarter-hour intervals. Ingestion sorts the intervals, fills the
+-site fields the planner reads, and hands a normalized day to the rest
+-of the pipeline. The service has accepted this shape since the first
+-feeder-only release.
++Schema v2 adds per-interval carbon intensity and demand-response
++caps, plus reserve, ramp and carbon-cap config. A v1 day upgrades with
++explicit defaults: carbon intensity 0, no demand-response cap, reserve
++0 and an unbounded carbon cap, so older forecasts keep planning.
++Validation is strict because every later stage trusts these integers:
++booleans are not energy values, indices are contiguous from 0, and
++the reserve floor must fit inside the battery.
  """
  
-+_CONFIG_DEFAULTS = {
-+    "reserve_wh": 0,
-+    "carbon_cap_g": 10 ** 12,
-+    "dr_start": -1,
-+    "dr_end": -1,
-+    "dr_cap_wh": None,
-+    "ramp_wh": 10 ** 9,
-+    "initial_grid_wh": 0,
-+}
-+
-+_CONFIG_REQUIRED = (
-+    "battery_capacity_wh",
-+    "min_soc_wh",
-+    "initial_soc_wh",
-+    "max_charge_wh",
-+    "max_discharge_wh",
-+    "feeder_cap_wh",
-+)
-+
-+
+-_CONFIG_FALLBACKS = {
+-    "battery_capacity_wh": 0,
+-    "min_soc_wh": 0,
+-    "initial_soc_wh": 0,
+-    "max_charge_wh": 0,
+-    "max_discharge_wh": 0,
+-    "feeder_cap_wh": 0,
+-}
++from .config import FIELD_DEFAULTS, REQUIRED_FIELDS
++from .demand_response import cap_for_interval
++from .errors import IngestError
+ 
+-_INTERVAL_FIELDS = (
+-    "load_wh",
+-    "solar_wh",
+-    "price_milli_per_kwh",
+-    "carbon_g_per_kwh",
+-)
++_CONFIG_DEFAULTS = dict(FIELD_DEFAULTS)
++_CONFIG_REQUIRED = REQUIRED_FIELDS
+ 
+ 
+-def _coerce_int(value):
+-    """Best effort integer coercion for forecast file values."""
+-    if value is None:
+-        return 0
+-    return int(value)
 +def _require_int(value, field):
 +    if isinstance(value, bool) or not isinstance(value, int):
-+        raise ValueError("%s must be an integer" % field)
++        raise IngestError("%s must be an integer" % field)
 +    return value
 +
 +
 +def _require_nonnegative(value, field):
 +    _require_int(value, field)
 +    if value < 0:
-+        raise ValueError("%s must be nonnegative" % field)
++        raise IngestError("%s must be nonnegative" % field)
 +    return value
-+
  
- def normalize_day(raw, require_full_day=True):
-     if not isinstance(raw, dict):
-         raise ValueError("day must be a mapping")
--    intervals = sorted(raw.get("intervals", []), key=lambda row: row.get("index", 0))
--    if require_full_day and len(intervals) != 96:
-+    schema = raw.get("schema_version", 1)
-+    if schema not in (1, 2):
-+        raise ValueError("unsupported schema_version %r" % (schema,))
-+    config = dict(raw.get("config", {}))
+ 
+ def _normalize_config(raw_config):
+     config = dict(raw_config or {})
+-    for field, fallback in _CONFIG_FALLBACKS.items():
+-        config.setdefault(field, fallback)
 +    for key in _CONFIG_REQUIRED:
 +        if key not in config:
-+            raise ValueError("config missing %s" % key)
++            raise IngestError("config missing %s" % key)
 +        _require_nonnegative(config[key], "config." + key)
 +    for key, default in _CONFIG_DEFAULTS.items():
 +        config.setdefault(key, default)
@@ -182,25 +140,36 @@ diff -ruN a/src/grid_dispatch/ingest.py b/src/grid_dispatch/ingest.py
 +        _require_nonnegative(config[key], "config." + key)
 +    if config["dr_cap_wh"] is not None:
 +        _require_nonnegative(config["dr_cap_wh"], "config.dr_cap_wh")
-+    if config["min_soc_wh"] + config["reserve_wh"] > config["battery_capacity_wh"]:
-+        raise ValueError("reserve floor exceeds battery capacity")
++    for key in ("dr_start", "dr_end"):
++        _require_int(config[key], "config." + key)
++    if config["min_soc_wh"] + config["reserve_wh"] \
++            > config["battery_capacity_wh"]:
++        raise IngestError("reserve floor exceeds battery capacity")
 +    if not (config["min_soc_wh"] <= config["initial_soc_wh"]
 +            <= config["battery_capacity_wh"]):
-+        raise ValueError("initial_soc_wh outside battery bounds")
-+
-+    raw_intervals = raw.get("intervals")
++        raise IngestError("initial_soc_wh outside battery bounds")
+     return config
+ 
+ 
+-def _normalize_interval(row):
+-    interval = {"index": _coerce_int(row.get("index", 0))}
+-    for field in _INTERVAL_FIELDS:
+-        interval[field] = _coerce_int(row.get(field, 0))
+-    interval["dr_cap_wh"] = row.get("dr_cap_wh")
+-    return interval
++def _normalize_intervals(raw_intervals, require_full_day):
 +    if not isinstance(raw_intervals, list) or not raw_intervals:
-+        raise ValueError("intervals must be a nonempty list")
++        raise IngestError("intervals must be a nonempty list")
 +    if require_full_day and len(raw_intervals) != 96:
-         raise ValueError("full day must have 96 intervals")
++        raise IngestError("full day must have 96 intervals")
 +    intervals = []
 +    seen = set()
 +    for row in raw_intervals:
 +        if not isinstance(row, dict):
-+            raise ValueError("interval must be a mapping")
++            raise IngestError("interval must be a mapping")
 +        index = _require_nonnegative(row.get("index"), "index")
 +        if index in seen:
-+            raise ValueError("duplicate interval index %d" % index)
++            raise IngestError("duplicate interval index %d" % index)
 +        seen.add(index)
 +        dr_cap = row.get("dr_cap_wh")
 +        if dr_cap is not None:
@@ -208,7 +177,8 @@ diff -ruN a/src/grid_dispatch/ingest.py b/src/grid_dispatch/ingest.py
 +        intervals.append({
 +            "index": index,
 +            "load_wh": _require_nonnegative(row.get("load_wh"), "load_wh"),
-+            "solar_wh": _require_nonnegative(row.get("solar_wh", 0), "solar_wh"),
++            "solar_wh": _require_nonnegative(row.get("solar_wh", 0),
++                                             "solar_wh"),
 +            "price_milli_per_kwh": _require_nonnegative(
 +                row.get("price_milli_per_kwh", 0), "price_milli_per_kwh"),
 +            "carbon_g_per_kwh": _require_nonnegative(
@@ -218,262 +188,287 @@ diff -ruN a/src/grid_dispatch/ingest.py b/src/grid_dispatch/ingest.py
 +    intervals.sort(key=lambda row: row["index"])
 +    expected = list(range(len(intervals)))
 +    if [row["index"] for row in intervals] != expected:
-+        raise ValueError("interval indices must be contiguous from 0")
++        raise IngestError("interval indices must be contiguous from 0")
++    return intervals
+ 
+ 
+ def normalize_day(raw, require_full_day=True):
+-    """Normalize a forecast day mapping for the dispatch pipeline."""
++    """Normalize a forecast day, upgrading schema v1 payloads to v2."""
+     if not isinstance(raw, dict):
+-        raise ValueError("day must be a mapping")
+-    raw_intervals = raw.get("intervals") or []
+-    intervals = [_normalize_interval(row) for row in raw_intervals]
+-    intervals.sort(key=lambda row: row["index"])
+-    if require_full_day and len(intervals) != 96:
+-        raise ValueError("full day must have 96 intervals")
++        raise IngestError("day must be a mapping")
++    schema = raw.get("schema_version", 1)
++    if schema not in (1, 2):
++        raise IngestError("unsupported schema_version %r" % (schema,))
      return {
 -        "schema_version": raw.get("schema_version", 1),
 +        "schema_version": 2,
 +        "upgraded_from_schema_version": schema,
          "seed": raw.get("seed"),
--        "config": dict(raw.get("config", {})),
--        "intervals": [dict(row) for row in intervals],
-+        "config": config,
-+        "intervals": intervals,
+         "config": _normalize_config(raw.get("config")),
+-        "intervals": intervals,
++        "intervals": _normalize_intervals(raw.get("intervals"),
++                                          require_full_day),
      }
-+
-+
-+def dr_cap_for(day, row):
-+    """Effective demand-response cap for one interval, or None."""
-+    if row.get("dr_cap_wh") is not None:
-+        return row["dr_cap_wh"]
-+    config = day["config"]
-+    if config["dr_start"] <= row["index"] < config["dr_end"]:
-+        return config["dr_cap_wh"]
-+    return None
-diff -ruN a/src/grid_dispatch/planner.py b/src/grid_dispatch/planner.py
---- a/src/grid_dispatch/planner.py	2026-12-29 06:43:05.996531215 +0000
-+++ b/src/grid_dispatch/planner.py	2026-12-29 06:47:04.711124679 +0000
-@@ -1,40 +1,152 @@
--"""Day-ahead planner, schema v1 starter.
-+"""Day-ahead planner after the schema v2 evolution.
  
--The starter serves net load from the feeder up to its cap and never uses
--the battery. It knows nothing about ramp limits, spinning reserve, the
--demand-response window or the carbon cap. Evolving it without breaking
--settlement or checkpoint replay is the task.
+ 
+ def dr_cap_for(day, row):
+-    """Demand-response cap recorded on one forecast row, if any."""
+-    return row.get("dr_cap_wh")
++    """Effective demand-response cap for one interval, or None."""
++    return cap_for_interval(day["config"], row)
+--- a/src/grid_dispatch/planner.py
++++ b/src/grid_dispatch/planner.py
+@@ -1,55 +1,126 @@
+-"""Day-ahead planner for the feeder dispatch service.
++"""Day-ahead planner for schema v2 operating limits.
+ 
+-The planner walks the 96 quarter-hour intervals in order. Net load is
+-served from the feeder up to the connection rating, solar surplus
+-charges the battery for later use, and any load the feeder cannot
+-carry is recorded in the curtailment ledger with the feeder named as
+-the binding limit. Planning is a pure function of the forecast day,
+-so replanning a revision is deterministic.
 +Strategy: need-driven dispatch with demand-response preparation. The
-+battery discharges when feeder, demand-response, ramp or carbon limits
-+leave net load uncovered, charges from solar surplus, and pre-charges
-+ahead of a demand-response window so reserve is still intact when the
-+window opens. Any interval that cannot be served gets an explicit
-+curtailment record naming the binding limit, never a quietly invalid row.
++battery discharges when feeder, demand-response, ramp or carbon
++limits leave net load uncovered, charges from solar surplus, and
++pre-charges ahead of a demand-response window so the reserve floor is
++still intact when the window opens. Carbon spend is paced against the
++remaining horizon, and the grid ceiling looks ahead to later tighter
++caps so the ramp limit stays reachable. Any interval that cannot be
++served gets an explicit curtailment record naming the binding limit.
 +Replanning is a pure function of the day, so it is idempotent.
  """
  
+-from .curtailment import CurtailmentLedger
++from .carbon import CarbonBudget
++from .curtailment import CurtailmentLedger, binding_reason
++from .demand_response import future_need_wh
++from .feeder import effective_cap_wh, reachable_ceiling_wh
+ from .forecast import net_load_wh
 -from .ingest import normalize_day
--from .units import interval_carbon_g, interval_cost_milli
+-from .units import interval_carbon_g, interval_cost_milli, totals_for_rows
 +from .ingest import dr_cap_for, normalize_day
-+from .units import interval_carbon_g, interval_cost_milli, soc_floor_wh
++from .storage import BatteryState
++from .units import interval_cost_milli, soc_floor_wh, totals_for_rows
 +
 +_HIGH_PRICE_MILLI = 260
 +_LOW_PRICE_MILLI = 120
 +_PRECHARGE_WINDOW = 24
+ 
+ 
+-def _solar_charge_wh(net_wh, soc_wh, config):
+-    """Battery charging taken from solar surplus in one interval."""
+-    if net_wh >= 0:
+-        return 0
+-    headroom = config["battery_capacity_wh"] - soc_wh
+-    return -max(0, min(-net_wh, config["max_charge_wh"], headroom))
++def _caps_for_day(day):
++    config = day["config"]
++    return [effective_cap_wh(config, dr_cap_for(day, row))
++            for row in day["intervals"]]
 +
 +
-+def _future_dr_need(day, position):
-+    need = 0
-+    for row in day["intervals"][position:]:
-+        cap = dr_cap_for(day, row)
-+        if cap is not None:
-+            need += max(0, row["load_wh"] - row["solar_wh"] - cap)
-+    return need
-+
-+
-+def _grid_ceiling(day, position, previous_grid, carbon_left_g):
++def _grid_ceiling(day, caps, position, previous_grid_wh, budget):
 +    config = day["config"]
 +    row = day["intervals"][position]
-+    cap = config["feeder_cap_wh"]
-+    dr_cap = dr_cap_for(day, row)
-+    if dr_cap is not None:
-+        cap = min(cap, dr_cap)
-+    ceiling = min(cap, previous_grid + config["ramp_wh"])
-+    # Ramp down early enough that a later, tighter cap stays reachable.
-+    for ahead in range(position + 1, len(day["intervals"])):
-+        later = day["intervals"][ahead]
-+        later_cap = config["feeder_cap_wh"]
-+        later_dr = dr_cap_for(day, later)
-+        if later_dr is not None:
-+            later_cap = min(later_cap, later_dr)
-+        reachable = later_cap + config["ramp_wh"] * (ahead - position)
-+        if reachable < ceiling:
-+            ceiling = reachable
-+    carbon_ceiling = None
-+    if row["carbon_g_per_kwh"] > 0:
-+        # Pace the carbon budget at twice the fair share for the
-+        # intervals that remain. Spending the whole budget early would
-+        # cliff-edge grid import later and break the ramp limit; pacing
-+        # turns a tight cap into a smooth ramp-down with explicit
-+        # curtailment instead.
-+        remaining = len(day["intervals"]) - position
-+        budget = carbon_left_g if remaining <= 1 else min(
-+            carbon_left_g, 2 * (carbon_left_g // remaining))
-+        carbon_ceiling = budget * 1000 // row["carbon_g_per_kwh"]
++    cap = caps[position]
++    ceiling = min(reachable_ceiling_wh(caps, position, config["ramp_wh"]),
++                  previous_grid_wh + config["ramp_wh"])
++    remaining = len(day["intervals"]) - position
++    carbon_ceiling = budget.ceiling_wh(remaining,
++                                       row["carbon_g_per_kwh"])
++    if carbon_ceiling is not None:
 +        ceiling = min(ceiling, max(0, carbon_ceiling))
 +    return ceiling, cap, carbon_ceiling
  
  
  def plan_day(day):
+-    """Build the dispatch plan for one forecast day."""
++    """Build a schema v2 dispatch plan for one forecast day."""
      day = normalize_day(day, require_full_day=False)
      config = day["config"]
--    feeder = config.get("feeder_cap_wh", 0)
--    soc = config.get("initial_soc_wh", 0)
-+    floor = soc_floor_wh(config)
-+    soc = config["initial_soc_wh"]
-+    previous_grid = config["initial_grid_wh"]
-+    carbon_used = 0
+-    feeder_cap = config["feeder_cap_wh"]
+-    soc_wh = config["initial_soc_wh"]
++    floor_wh = soc_floor_wh(config)
++    battery_state = BatteryState(config)
++    budget = CarbonBudget(config["carbon_cap_g"])
++    caps = _caps_for_day(day)
++    previous_grid_wh = config["initial_grid_wh"]
+     ledger = CurtailmentLedger()
      rows = []
 -    for row in day["intervals"]:
-+    curtailments = []
 +    for position, row in enumerate(day["intervals"]):
-         net = row["load_wh"] - row["solar_wh"]
--        grid = max(0, min(net, feeder))
--        curtailed = max(0, net - grid)
--        spill = max(0, grid - net)
-+        carbon_left = config["carbon_cap_g"] - carbon_used
+         net_wh = net_load_wh(row)
+-        battery_wh = _solar_charge_wh(net_wh, soc_wh, config)
+-        grid_wh = max(0, min(net_wh - battery_wh, feeder_cap))
 +        ceiling, cap, carbon_ceiling = _grid_ceiling(
-+            day, position, previous_grid, carbon_left)
-+        grid_floor = max(0, previous_grid - config["ramp_wh"])
-+        dr_need = _future_dr_need(day, position)
-+        reserve_energy = min(config["battery_capacity_wh"] - floor, dr_need)
-+        battery = 0
-+        if net > ceiling:
-+            discharge = min(config["max_discharge_wh"], soc - floor,
-+                            net - ceiling)
-+            battery = max(0, discharge)
-+            grid = min(ceiling, net - battery)
-+        elif net < 0:
-+            charge = min(-net, config["max_charge_wh"],
-+                         config["battery_capacity_wh"] - soc)
-+            battery = -max(0, charge)
-+            grid = min(grid_floor, ceiling)
++            day, caps, position, previous_grid_wh, budget)
++        grid_floor_wh = max(0, previous_grid_wh - config["ramp_wh"])
++        dr_need_wh = future_need_wh(day, position)
++        reserve_energy_wh = min(config["battery_capacity_wh"] - floor_wh,
++                                dr_need_wh)
++        soc_wh = battery_state.soc_wh
++        battery_wh = 0
++        if net_wh > ceiling:
++            discharge = min(config["max_discharge_wh"], soc_wh - floor_wh,
++                            net_wh - ceiling)
++            battery_wh = max(0, discharge)
++            grid_wh = min(ceiling, net_wh - battery_wh)
++        elif net_wh < 0:
++            charge = min(-net_wh, config["max_charge_wh"],
++                         config["battery_capacity_wh"] - soc_wh)
++            battery_wh = -max(0, charge)
++            grid_wh = min(grid_floor_wh, ceiling)
 +        else:
-+            target = floor + reserve_energy
++            target_wh = floor_wh + reserve_energy_wh
 +            near_dr = (config["dr_start"] - _PRECHARGE_WINDOW
 +                       <= position < config["dr_start"])
-+            if soc < target and (near_dr
-+                                 or row["price_milli_per_kwh"]
-+                                 <= _LOW_PRICE_MILLI):
-+                charge = min(config["max_charge_wh"], target - soc,
-+                             ceiling - net)
-+                battery = -max(0, charge)
-+                grid = net - battery
++            if soc_wh < target_wh and (near_dr
++                                       or row["price_milli_per_kwh"]
++                                       <= _LOW_PRICE_MILLI):
++                charge = min(config["max_charge_wh"], target_wh - soc_wh,
++                             ceiling - net_wh)
++                battery_wh = -max(0, charge)
++                grid_wh = net_wh - battery_wh
 +            elif (row["price_milli_per_kwh"] >= _HIGH_PRICE_MILLI
-+                    and soc > floor + reserve_energy):
++                    and soc_wh > floor_wh + reserve_energy_wh):
 +                discharge = min(config["max_discharge_wh"],
-+                                soc - floor - reserve_energy,
-+                                net - grid_floor)
-+                battery = max(0, discharge)
-+                grid = net - battery
++                                soc_wh - floor_wh - reserve_energy_wh,
++                                net_wh - grid_floor_wh)
++                battery_wh = max(0, discharge)
++                grid_wh = net_wh - battery_wh
 +            else:
-+                grid = net
-+            grid = max(grid_floor, min(grid, ceiling)) \
-+                if grid_floor <= ceiling else ceiling
-+        grid = max(0, min(grid, ceiling))
-+        curtailed = max(0, net - grid - battery)
-+        spill = max(0, grid + battery - net)
-+        soc = soc - battery
-+        carbon = interval_carbon_g(grid, row["carbon_g_per_kwh"])
-+        carbon_used += carbon
++                grid_wh = net_wh
++            grid_wh = max(grid_floor_wh, min(grid_wh, ceiling)) \
++                if grid_floor_wh <= ceiling else ceiling
++        grid_wh = max(0, min(grid_wh, ceiling))
+         curtailed_wh = max(0, net_wh - grid_wh - battery_wh)
+         spill_wh = max(0, grid_wh + battery_wh - net_wh)
+-        soc_wh = soc_wh - battery_wh
+-        ledger.add(row["index"], curtailed_wh, "feeder_cap")
++        end_soc_wh = battery_state.apply(battery_wh)
++        carbon_g = budget.spend(grid_wh, row["carbon_g_per_kwh"])
          rows.append({
              "index": row["index"],
-             "grid_wh": grid,
--            "battery_wh": 0,
-+            "battery_wh": battery,
-             "soc_wh": soc,
-             "curtailed_wh": curtailed,
-             "spill_wh": spill,
--            "carbon_g": interval_carbon_g(grid, row.get("carbon_g_per_kwh", 0)),
--            "cost_milli": interval_cost_milli(grid, row.get("price_milli_per_kwh", 0)),
-+            "carbon_g": carbon,
-+            "cost_milli": interval_cost_milli(
-+                grid, row["price_milli_per_kwh"]),
+             "grid_wh": grid_wh,
+             "battery_wh": battery_wh,
+-            "soc_wh": soc_wh,
++            "soc_wh": end_soc_wh,
+             "curtailed_wh": curtailed_wh,
+             "spill_wh": spill_wh,
+-            "carbon_g": interval_carbon_g(grid_wh,
+-                                          row["carbon_g_per_kwh"]),
++            "carbon_g": carbon_g,
+             "cost_milli": interval_cost_milli(
+                 grid_wh, row["price_milli_per_kwh"]),
          })
-+        if curtailed > 0:
-+            if dr_cap_for(day, row) is not None and grid >= cap:
-+                reason = "demand_response_cap"
-+            elif carbon_ceiling is not None and grid >= carbon_ceiling:
-+                reason = "carbon_cap"
-+            elif grid >= config["feeder_cap_wh"]:
-+                reason = "feeder_cap"
-+            elif grid >= previous_grid + config["ramp_wh"]:
-+                reason = "ramp_limit"
-+            else:
-+                reason = "battery_limit"
-+            curtailments.append({
-+                "index": row["index"],
-+                "curtailed_wh": curtailed,
-+                "reason": reason,
-+            })
-+        previous_grid = grid
++        if curtailed_wh > 0:
++            reason = binding_reason(
++                grid_wh, cap, dr_cap_for(day, row), carbon_ceiling,
++                config["feeder_cap_wh"], previous_grid_wh,
++                config["ramp_wh"])
++            ledger.add(row["index"], curtailed_wh, reason)
++        previous_grid_wh = grid_wh
      return {
          "schema_version": 2,
          "intervals": rows,
--        "curtailments": [],
-+        "curtailments": curtailments,
-         "totals": {
-             "grid_wh": sum(r["grid_wh"] for r in rows),
-             "carbon_g": sum(r["carbon_g"] for r in rows),
-@@ -45,4 +157,8 @@
+@@ -59,5 +130,8 @@
  
  
  def replan(day, previous_plan=None):
+-    """Replan after a forecast revision arrives."""
 +    """Replan after a forecast revision. Pure and idempotent: the same
 +    day always yields the same plan, whatever the previous plan was."""
 +    if previous_plan is not None and not isinstance(previous_plan, dict):
 +        raise ValueError("previous_plan must be a mapping or None")
      return plan_day(day)
-diff -ruN a/src/grid_dispatch/replay.py b/src/grid_dispatch/replay.py
---- a/src/grid_dispatch/replay.py	2026-12-29 06:43:05.996667690 +0000
-+++ b/src/grid_dispatch/replay.py	2026-12-29 06:47:04.711178210 +0000
-@@ -1,9 +1,56 @@
--"""Checkpoint replay, schema v1 starter.
+--- a/src/grid_dispatch/replay.py
++++ b/src/grid_dispatch/replay.py
+@@ -1,25 +1,71 @@
+-"""Checkpoint replay for long-running dispatch processes.
 +"""Checkpoint replay across the schema v1 to v2 evolution.
  
--The starter returns checkpoints unchanged. Schema v1 checkpoints must
--still replay under schema v2 with explicit defaults for the new fields.
-+A v1 checkpoint carries state of charge, grid import, interval index and
-+settled money. Replaying it under v2 preserves those values exactly and
-+fills the new demand-response and carbon fields with explicit defaults,
-+so a long-running dispatch can resume after the upgrade.
+-A checkpoint captures state of charge, grid import, interval index
+-and settled money so a dispatch process can restart mid-horizon and
+-resume from the recorded position. Replay reads the stored fields
+-back into the shape the planner consumes.
++A v1 checkpoint carries state of charge, grid import, interval index
++and settled money. Replaying it under v2 preserves those values
++exactly and fills the demand-response, carbon and reserve fields with
++explicit defaults, so a long-running dispatch can resume after the
++upgrade. Unknown schemas, negative values and state outside the site
++envelope are refused rather than resumed.
  """
- 
++
++from .errors import ReplayError
 +from .ingest import normalize_day
 +from .units import soc_floor_wh
-+
-+_REQUIRED = ("soc_wh", "grid_wh", "interval_index", "settled_milli")
-+
  
+ _REQUIRED_FIELDS = ("soc_wh", "grid_wh", "interval_index", "settled_milli")
+ 
+ 
++def _require_nonnegative_int(checkpoint, field):
++    value = checkpoint.get(field)
++    if isinstance(value, bool) or not isinstance(value, int):
++        raise ReplayError("checkpoint %s must be an integer" % field)
++    if value < 0:
++        raise ReplayError("checkpoint %s must be nonnegative" % field)
++    return value
++
++
  def replay_checkpoint(checkpoint, day=None):
--    return dict(checkpoint)
-+    if not isinstance(checkpoint, dict):
-+        raise ValueError("checkpoint must be a mapping")
+-    """Read a stored checkpoint back into dispatch state."""
++    """Replay a v1 or v2 checkpoint under schema v2 rules."""
+     if not isinstance(checkpoint, dict):
+-        raise ValueError("checkpoint must be a mapping")
+-    state = {"schema_version": checkpoint.get("schema_version", 1)}
+-    for field in _REQUIRED_FIELDS:
+-        value = checkpoint.get(field)
+-        if isinstance(value, bool) or not isinstance(value, int):
+-            raise ValueError("checkpoint %s must be an integer" % field)
+-        state[field] = value
+-    state["carbon_g"] = checkpoint.get("carbon_g", 0)
+-    state["dr_cap_wh"] = checkpoint.get("dr_cap_wh")
+-    state["reserve_wh"] = checkpoint.get("reserve_wh", 0)
+-    return state
++        raise ReplayError("checkpoint must be a mapping")
 +    schema = checkpoint.get("schema_version", 1)
 +    if schema not in (1, 2):
-+        raise ValueError("unsupported checkpoint schema_version %r" % (schema,))
-+    values = {}
-+    for field in _REQUIRED:
-+        value = checkpoint.get(field)
-+        if isinstance(value, bool) or not isinstance(value, int):
-+            raise ValueError("checkpoint %s must be an integer" % field)
-+        if value < 0:
-+            raise ValueError("checkpoint %s must be nonnegative" % field)
-+        values[field] = value
++        raise ReplayError(
++            "unsupported checkpoint schema_version %r" % (schema,))
++    values = {field: _require_nonnegative_int(checkpoint, field)
++              for field in _REQUIRED_FIELDS}
 +    carbon_g = checkpoint.get("carbon_g", 0)
 +    if isinstance(carbon_g, bool) or not isinstance(carbon_g, int) \
 +            or carbon_g < 0:
-+        raise ValueError("checkpoint carbon_g must be a nonnegative integer")
++        raise ReplayError(
++            "checkpoint carbon_g must be a nonnegative integer")
++    dr_cap_wh = checkpoint.get("dr_cap_wh")
++    if dr_cap_wh is not None and (
++            isinstance(dr_cap_wh, bool)
++            or not isinstance(dr_cap_wh, int) or dr_cap_wh < 0):
++        raise ReplayError(
++            "checkpoint dr_cap_wh must be a nonnegative integer or null")
 +    reserve_wh = checkpoint.get("reserve_wh", 0)
 +    if day is not None:
 +        normalized = normalize_day(day, require_full_day=False)
 +        config = normalized["config"]
 +        reserve_wh = config["reserve_wh"]
 +        if values["soc_wh"] < soc_floor_wh(config):
-+            raise ValueError("checkpoint soc_wh below reserve floor")
++            raise ReplayError("checkpoint soc_wh below reserve floor")
 +        if values["soc_wh"] > config["battery_capacity_wh"]:
-+            raise ValueError("checkpoint soc_wh above battery capacity")
++            raise ReplayError("checkpoint soc_wh above battery capacity")
 +        if values["grid_wh"] > config["feeder_cap_wh"]:
-+            raise ValueError("checkpoint grid_wh above feeder cap")
++            raise ReplayError("checkpoint grid_wh above feeder cap")
 +        if values["interval_index"] >= len(normalized["intervals"]):
-+            raise ValueError("checkpoint interval_index out of range")
++            raise ReplayError("checkpoint interval_index out of range")
 +    return {
 +        "schema_version": 2,
 +        "replayed_from_schema_version": schema,
@@ -481,51 +476,70 @@ diff -ruN a/src/grid_dispatch/replay.py b/src/grid_dispatch/replay.py
 +        "grid_wh": values["grid_wh"],
 +        "interval_index": values["interval_index"],
 +        "settled_milli": values["settled_milli"],
-+        "dr_cap_wh": checkpoint.get("dr_cap_wh"),
++        "dr_cap_wh": dr_cap_wh,
 +        "carbon_g": carbon_g,
 +        "reserve_wh": reserve_wh,
 +    }
-diff -ruN a/src/grid_dispatch/settlement.py b/src/grid_dispatch/settlement.py
---- a/src/grid_dispatch/settlement.py	2026-12-29 06:43:05.996622212 +0000
-+++ b/src/grid_dispatch/settlement.py	2026-12-29 06:47:04.711148335 +0000
-@@ -1,19 +1,42 @@
--"""Settlement export, schema v1 starter.
+--- a/src/grid_dispatch/settlement.py
++++ b/src/grid_dispatch/settlement.py
+@@ -1,34 +1,62 @@
+-"""Settlement export for finished dispatch plans.
 +"""Settlement export with exact integer reconciliation.
  
--The starter trusts the plan totals. The evolved settlement must recompute
--every interval in integer units and refuse a plan that does not reconcile.
+-Finance settles a plan interval by interval in milli-currency units.
+-The export lists every interval with its grid energy, carbon and cost
+-taken from the plan rows, and carries the plan totals as the headline
+-figures for the settlement run.
 +Settlement consumes only checked plans. Every interval is recomputed
-+from grid energy and price in milli-currency units with floor division,
-+so the exported total reconciles to the unit and any tampered or stale
-+plan total is refused instead of exported.
++from grid energy, price and carbon intensity in milli-currency units
++and grams with floor division, so the exported total reconciles to
++the unit. A tampered or stale plan total is refused instead of being
++exported to finance, and the audit trail records the balanced run.
  """
  
++from .audit import AuditTrail
 +from .checker import validate_plan
++from .errors import SettlementError
 +from .ingest import normalize_day
 +from .units import interval_carbon_g, interval_cost_milli
+ 
+-def _settlement_lines(plan):
 +
++def _recompute_lines(day, plan):
+     lines = []
+-    for row in plan.get("intervals", []):
++    for source, row in zip(day["intervals"], plan["intervals"]):
+         lines.append({
+-            "index": row["index"],
++            "index": source["index"],
+             "grid_wh": row["grid_wh"],
+-            "carbon_g": row["carbon_g"],
+-            "cost_milli": row["cost_milli"],
++            "carbon_g": interval_carbon_g(row["grid_wh"],
++                                          source["carbon_g_per_kwh"]),
++            "cost_milli": interval_cost_milli(
++                row["grid_wh"], source["price_milli_per_kwh"]),
+         })
+     return lines
+ 
  
  def settle(day, plan):
+-    """Export settlement figures for a finished plan."""
 -    totals = plan.get("totals", {})
+-    return {
++    """Settle a checked plan, refusing anything that does not reconcile."""
 +    day = normalize_day(day, require_full_day=False)
 +    violations = validate_plan(day, plan)
 +    if violations:
-+        raise ValueError("plan does not settle: " + ",".join(violations[:5]))
-+    lines = []
-+    for source, row in zip(day["intervals"], plan["intervals"]):
-+        lines.append({
-+            "index": source["index"],
-+            "grid_wh": row["grid_wh"],
-+            "carbon_g": interval_carbon_g(
-+                row["grid_wh"], source["carbon_g_per_kwh"]),
-+            "cost_milli": interval_cost_milli(
-+                row["grid_wh"], source["price_milli_per_kwh"]),
-+        })
-+    cost = sum(line["cost_milli"] for line in lines)
-+    difference = plan["totals"]["cost_milli"] - cost
-+    if difference != 0:
-+        raise ValueError("settlement difference %d milli" % difference)
-     return {
++        raise SettlementError(
++            "plan does not settle: " + ",".join(violations[:5]))
++    lines = _recompute_lines(day, plan)
++    cost_milli = sum(line["cost_milli"] for line in lines)
++    difference_milli = plan["totals"]["cost_milli"] - cost_milli
++    if difference_milli != 0:
++        raise SettlementError(
++            "settlement difference %d milli" % difference_milli)
++    result = {
          "schema_version": 2,
 -        "grid_wh": totals.get("grid_wh", 0),
 -        "carbon_g": totals.get("carbon_g", 0),
@@ -533,10 +547,19 @@ diff -ruN a/src/grid_dispatch/settlement.py b/src/grid_dispatch/settlement.py
 -        "curtailed_wh": totals.get("curtailed_wh", 0),
 +        "grid_wh": sum(line["grid_wh"] for line in lines),
 +        "carbon_g": sum(line["carbon_g"] for line in lines),
-+        "cost_milli": cost,
++        "cost_milli": cost_milli,
 +        "curtailed_wh": plan["totals"]["curtailed_wh"],
          "balanced": True,
          "difference_milli": 0,
--        "lines": [],
+-        "lines": _settlement_lines(plan),
 +        "lines": lines,
      }
++    trail = AuditTrail(actor="settlement")
++    entry = trail.append("settlement", {
++        "grid_wh": result["grid_wh"],
++        "carbon_g": result["carbon_g"],
++        "cost_milli": result["cost_milli"],
++        "curtailed_wh": result["curtailed_wh"],
++    })
++    result["audit_hash"] = entry["hash"]
++    return result

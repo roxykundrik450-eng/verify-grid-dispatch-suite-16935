@@ -28,12 +28,22 @@ class PackagingTests(unittest.TestCase):
             self.assertNotIn("COPY ./%s" % forbidden, dockerfile)
         self.assertIn("python:3.12.8-slim-bookworm", dockerfile)
 
-    def test_compose_builds_solve_service_only(self):
+    def test_compose_topology_is_multi_service_and_isolated(self):
         compose = read("docker-compose.yml")
         self.assertIn("solve:", compose)
+        self.assertIn("postgres:", compose)
+        self.assertIn("redis:", compose)
+        self.assertIn("postgres:16-alpine", compose)
+        self.assertIn("redis:7.2-alpine", compose)
         self.assertIn("Dockerfile", compose)
+        self.assertIn("./db/init:/docker-entrypoint-initdb.d:ro", compose)
+        self.assertIn("pg_isready", compose)
+        self.assertIn("redis-cli", compose)
+        self.assertIn("condition: service_healthy", compose)
+        self.assertIn("internal: true", compose)
         self.assertNotIn("/tests", compose)
         self.assertNotIn("/solution", compose)
+        self.assertNotIn("ports:", compose)
 
     def test_requirements_pinned_and_permissive(self):
         lines = [line.strip() for line in read("requirements.txt").splitlines()
@@ -81,7 +91,12 @@ class PackagingTests(unittest.TestCase):
         self.assertNotEqual(reference, alternative)
         self.assertIn("planner.py", reference)
         self.assertIn("planner.py", alternative)
-        self.assertIn("reference.patch", read("solution/solve.sh"))
+        solve = read("solution/solve.sh")
+        self.assertIn("reference.patch", solve)
+        self.assertIn("alt_impl.patch", solve)
+        self.assertIn("apply_patch.py", solve)
+        applier = read("solution/apply_patch.py")
+        self.assertNotIn("subprocess", applier)
 
     def test_license_and_provenance_grant_ai_use(self):
         self.assertIn("MIT License", read("LICENSE"))
@@ -98,13 +113,24 @@ class PackagingTests(unittest.TestCase):
             checkpoint = json.loads(
                 read("checkpoints/m%d/checkpoint.json" % number))
             self.assertEqual("M%d" % number, checkpoint["milestone_id"])
+        for node in dag["milestones"]:
+            checkpoint_dir = node["checkpoint"]
+            self.assertTrue(os.path.isdir(os.path.join(ROOT, checkpoint_dir)))
+            verify = os.path.join(ROOT, checkpoint_dir, "verify.py")
+            self.assertTrue(os.access(verify, os.X_OK), verify)
         trace = [json.loads(line) for line in
                  read("milestones/trace.jsonl").splitlines() if line.strip()]
         self.assertGreaterEqual(len(trace), 4)
+        self.assertEqual({"M1", "M2", "M3", "M4"},
+                         {entry["milestone_id"] for entry in trace})
         for entry in trace:
             for field in ("timestamp", "wait_ms", "input_tokens",
                           "output_tokens", "milestone_id"):
                 self.assertIn(field, entry)
+            self.assertTrue(entry["timestamp"].endswith("Z"))
+            self.assertIsInstance(entry["wait_ms"], (int, float))
+            self.assertGreaterEqual(entry["input_tokens"], 0)
+            self.assertGreaterEqual(entry["output_tokens"], 0)
 
 
 if __name__ == "__main__":

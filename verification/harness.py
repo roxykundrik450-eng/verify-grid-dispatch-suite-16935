@@ -13,7 +13,7 @@ import sys
 import time
 
 IGNORE = shutil.ignore_patterns(".git", "__pycache__", "*.pyc",
-                                ".pytest_cache")
+                                ".pytest_cache", ".ruff_cache")
 
 
 def copy_tree(source, destination):
@@ -23,14 +23,10 @@ def copy_tree(source, destination):
 
 def apply_patch(root, patch_rel):
     patch_path = os.path.join(root, patch_rel)
+    applier = os.path.join(root, "solution", "apply_patch.py")
     result = subprocess.run(
-        ["git", "apply", patch_path], cwd=root,
+        [sys.executable, applier, patch_path, root], cwd=root,
         capture_output=True, text=True)
-    if result.returncode != 0:
-        with open(patch_path, encoding="utf-8") as handle:
-            result = subprocess.run(
-                ["patch", "-p1"], cwd=root, stdin=handle,
-                capture_output=True, text=True)
     if result.returncode != 0:
         raise RuntimeError("patch %s failed: %s%s" % (
             patch_rel, result.stdout, result.stderr))

@@ -3,8 +3,9 @@
 Where Docker is available run_all.sh also runs the real compose
 build. This check proves the parts that must hold either way: the
 pinned base image, every COPY source exists, no grading artifact is
-copied into the solve image, the compose service is network-isolated
-with resource caps, and the dockerignore file excludes the grading
+copied into the solve image, the compose topology carries postgres and
+redis with healthchecks on an internal network, the solve service
+waits for both, resource caps hold, and the dockerignore file excludes the grading
 tree from the build context.
 """
 
@@ -56,14 +57,26 @@ def main():
         compose = fh.read()
     for needle, label in (
             ("solve:", "solve service"),
+            ("postgres:", "postgres service"),
+            ("redis:", "redis service"),
+            ("postgres:16-alpine", "postgres image pin"),
+            ("redis:7.2-alpine", "redis image pin"),
             ("dockerfile: Dockerfile", "root Dockerfile build"),
-            ("network_mode: none", "network isolation"),
+            ("./db/init:/docker-entrypoint-initdb.d:ro",
+             "sql init mount"),
+            ("pg_isready", "postgres healthcheck"),
+            ("redis-cli", "redis healthcheck"),
+            ("condition: service_healthy", "healthy dependency gate"),
+            ("internal: true", "internal network isolation"),
             ("cpus: 2.0", "cpu cap"),
             ("mem_limit: 4g", "memory cap")):
         if needle not in compose:
             problems.append("compose missing %s" % label)
         else:
             lines.append("compose has %s" % label)
+    if "ports:" in compose:
+        problems.append("compose publishes ports outside the internal "
+                        "network")
     for forbidden in ("/tests", "/solution", "/checkpoints",
                       "/verification"):
         if forbidden in compose:

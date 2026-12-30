@@ -8,6 +8,7 @@
   "summary": "Schema v2 planner respects demand-response cap, reserve, ramp and carbon cap; replan is idempotent.",
   "evidence": [
     "solution/reference.patch",
-    "solution/alt_impl.patch"
+    "solution/alt_impl.patch",
+    "checkpoints/m2/verify.py"
   ]
 }

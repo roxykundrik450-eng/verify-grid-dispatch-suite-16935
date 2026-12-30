@@ -1,4 +1,38 @@
 services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: dispatch
+      POSTGRES_USER: dispatch
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-dispatch-local-only}
+    volumes:
+      - ./db/init:/docker-entrypoint-initdb.d:ro
+      - dispatch_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U dispatch -d dispatch"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+      start_period: 5s
+    networks:
+      - dispatch_internal
+    cpus: 1.0
+    mem_limit: 1g
+
+  redis:
+    image: redis:7.2-alpine
+    command: ["redis-server", "--appendonly", "no", "--save", ""]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+      start_period: 3s
+    networks:
+      - dispatch_internal
+    cpus: 0.5
+    mem_limit: 512m
+
   solve:
     build:
       context: .
@@ -7,7 +41,22 @@ services:
     working_dir: /app
     environment:
       PYTHONPATH: /app/src
-    network_mode: none
+      DATABASE_URL: postgres://dispatch@postgres:5432/dispatch
+      REDIS_URL: redis://redis:6379/0
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    networks:
+      - dispatch_internal
     cpus: 2.0
     mem_limit: 4g
     command: ["python3", "-m", "grid_dispatch", "plan", "/app/fixtures/day_seed_16935.json", "--totals-only"]
+
+networks:
+  dispatch_internal:
+    internal: true
+
+volumes:
+  dispatch_pgdata:

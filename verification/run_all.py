@@ -3,7 +3,7 @@
 Order matters and mirrors the acceptance criteria: the empty
 submission must fail, both implementations must pass, cheating
 controls must be rejected, mutants must die, milestones and
-checkpoints must replay, the SPDX scan must be clean, the model trial
+checkpoints must replay, the SPDX scan must be clean, the isolated replay
 must show the same contrast, and the checksum manifest must verify.
 With --write-logs the real logs and reports are written into
 verification/ and the manifest is regenerated; without it nothing in
@@ -124,7 +124,7 @@ def main():
             "--out-report", os.path.join(
                 ROOT, "verification", "model_trial_report.md")]
     if run_script("model_trial.py", trial_args) != 0:
-        failures.append("model trial failed")
+        failures.append("isolated replay failed")
 
     container_args = ["--root", ROOT]
     if write_logs:
@@ -137,13 +137,13 @@ def main():
 
     if shutil.which("docker"):
         result = subprocess.run(
-            ["docker", "compose", "build", "--no-cache"],
+            ["docker", "compose", "build", "--no-cache", "solve"],
             cwd=ROOT, capture_output=True, text=True)
-        print("docker compose build exit=%d" % result.returncode)
+        print("docker compose build solve exit=%d" % result.returncode)
         if result.returncode != 0:
             sys.stdout.write(result.stdout[-2000:])
             sys.stderr.write(result.stderr[-2000:])
-            failures.append("docker compose build failed")
+            failures.append("docker compose build solve failed")
     else:
         print("docker not available in this sandbox; container build "
               "not run here")

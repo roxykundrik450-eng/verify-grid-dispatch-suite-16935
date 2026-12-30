@@ -10,7 +10,22 @@ while the ramp limit forces grid import to start falling before the
 window opens. The carbon cap binds over the whole day, so spending
 the budget early cliff-edges grid import later and breaks the ramp
 limit on the way down. Settlement then has to reconcile whatever the
-planner did, in integer units, including curtailed and spilled energy.
+planner did, in integer units, including curtailed and spilled
+energy.
+
+## Platform shape
+
+The core pipeline sits inside a production shaped platform. Storage
+tracks state of charge, reserve headroom, battery ramp and throughput
+degradation. Feeder, demand-response and carbon modules own the three
+import ceilings. The curtailment ledger names the binding limit for
+every shortfall. Audit entries form a hash chain, the Postgres
+adapter writes days, plans, settlements, checkpoints and audit rows
+in transactions against the schema in `db/init/`, the plan cache
+keys finished plans by forecast fingerprint with a Redis wire
+encoding and an in-process fallback, and metrics report plan quality
+without feeding back into planning. Compose runs postgres and redis
+with healthchecks on an internal network beside the solve service.
 
 ## Decisions
 
@@ -34,12 +49,23 @@ planner did, in integer units, including curtailed and spilled energy.
    idempotence a testable equality instead of a hope.
 7. Schema upgrade is explicit. V1 days and checkpoints gain v2 fields
    with named defaults, and replay preserves settled money exactly.
+8. Two architectures, one contract. The reference is need-driven with
+   a single-pass checker; the alternative is price-quantile with
+   backward ceiling propagation, a rule-registry checker, ledger
+   settlement and migration-chain replay.
+9. Patch application is standard library only. The slim grading
+   image carries no version control or patch binaries, so
+   `solution/apply_patch.py` parses and verifies unified diffs
+   itself before writing.
 
 ## Failure modes the suite pins
 
 Ignoring the demand-response cap, spending spinning reserve, ignoring
-the carbon cap, truncating settlement units, suppressing curtailment
-records, returning a stale plan on replan, accepting duplicate or
-boolean energy values, and replaying a checkpoint below the reserve
-floor. Each is covered by a behavior test, most by a mutant, and the
-four most tempting shortcuts by named negative controls.
+the carbon cap or its pacing, truncating settlement units,
+suppressing curtailment records, returning a stale plan on replan,
+accepting duplicate or boolean energy values, replaying a checkpoint
+below the reserve floor, breaking the audit chain, expiring cache
+entries early, writing plan rows to the wrong table, reversing a
+forecast revision and accepting a tampered serialization envelope.
+Each is covered by a test, most by a mutant, and the four most
+tempting shortcuts by named negative controls.

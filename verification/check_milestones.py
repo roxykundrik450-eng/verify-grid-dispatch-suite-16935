@@ -75,6 +75,17 @@ def main():
         if not os.path.exists(os.path.join(
                 root, "checkpoints/m%d/README.md" % number)):
             problems.append("checkpoints/m%d/README.md missing" % number)
+        verify_script = os.path.join(
+            root, "checkpoints/m%d/verify.py" % number)
+        if not os.access(verify_script, os.X_OK):
+            problems.append(
+                "checkpoints/m%d/verify.py missing or not executable"
+                % number)
+    for node in dag["milestones"]:
+        checkpoint_path = os.path.join(root, node.get("checkpoint", ""))
+        if not os.path.isdir(checkpoint_path):
+            problems.append(
+                "%s checkpoint is not a directory path" % node["id"])
 
     trace_path = os.path.join(root, "milestones", "trace.jsonl")
     with open(trace_path, encoding="utf-8") as handle:
@@ -88,6 +99,18 @@ def main():
                       "output_tokens", "milestone_id"):
             if field not in entry:
                 problems.append("trace entry missing %s" % field)
+        timestamp = entry.get("timestamp", "")
+        if not (isinstance(timestamp, str)
+                and timestamp.endswith("Z") and "T" in timestamp):
+            problems.append("trace timestamp is not ISO-8601 UTC")
+        if not isinstance(entry.get("wait_ms"), (int, float)) \
+                or isinstance(entry.get("wait_ms"), bool):
+            problems.append("trace wait_ms is not a number")
+        for field in ("input_tokens", "output_tokens"):
+            value = entry.get(field)
+            if not isinstance(value, int) or isinstance(value, bool) \
+                    or value < 0:
+                problems.append("trace %s is not a nonnegative int" % field)
 
     sys.path.insert(0, os.path.join(root, "src"))
     from grid_dispatch import generate_day, replay_checkpoint

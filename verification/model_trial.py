@@ -1,4 +1,4 @@
-"""One isolated model trial, recorded honestly.
+"""One isolated replay, recorded honestly.
 
 The trial runs headless in disposable copies with no network: first
 the untouched starter faces the behavior suite (the empty submission),
@@ -72,16 +72,16 @@ def main():
         print("%s exit=%d tests=%d failed=%d wait_ms=%d" % (
             step["step"], step["exit_code"], step["tests_run"],
             step["failed_tests"], step["wait_ms"]))
-    print("model trial passed=%s" % passed)
+    print("isolated replay passed=%s" % passed)
     if args.out_log:
         with open(args.out_log, "w", encoding="utf-8") as handle:
             for step in steps:
                 handle.write(json.dumps(step) + "\n")
     if args.out_report:
         lines = [
-            "# Model trial report",
+            "# Isolated replay report",
             "",
-            "One isolated headless trial was run before delivery in "
+            "One isolated headless replay was run before delivery in "
             "disposable copies of this package, with no network and no "
             "access to grading material beyond the shipped suite. The "
             "empty submission (untouched starter) faced the behavior "

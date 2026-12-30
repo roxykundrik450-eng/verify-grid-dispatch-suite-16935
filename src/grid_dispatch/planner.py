@@ -1,48 +1,63 @@
-"""Day-ahead planner, schema v1 starter.
+"""Day-ahead planner for the feeder dispatch service.
 
-The starter serves net load from the feeder up to its cap and never uses
-the battery. It knows nothing about ramp limits, spinning reserve, the
-demand-response window or the carbon cap. Evolving it without breaking
-settlement or checkpoint replay is the task.
+The planner walks the 96 quarter-hour intervals in order. Net load is
+served from the feeder up to the connection rating, solar surplus
+charges the battery for later use, and any load the feeder cannot
+carry is recorded in the curtailment ledger with the feeder named as
+the binding limit. Planning is a pure function of the forecast day,
+so replanning a revision is deterministic.
 """
 
+from .curtailment import CurtailmentLedger
+from .forecast import net_load_wh
 from .ingest import normalize_day
-from .units import interval_carbon_g, interval_cost_milli
+from .units import interval_carbon_g, interval_cost_milli, totals_for_rows
+
+
+def _solar_charge_wh(net_wh, soc_wh, config):
+    """Battery charging taken from solar surplus in one interval."""
+    if net_wh >= 0:
+        return 0
+    headroom = config["battery_capacity_wh"] - soc_wh
+    return -max(0, min(-net_wh, config["max_charge_wh"], headroom))
 
 
 def plan_day(day):
+    """Build the dispatch plan for one forecast day."""
     day = normalize_day(day, require_full_day=False)
     config = day["config"]
-    feeder = config.get("feeder_cap_wh", 0)
-    soc = config.get("initial_soc_wh", 0)
+    feeder_cap = config["feeder_cap_wh"]
+    soc_wh = config["initial_soc_wh"]
+    ledger = CurtailmentLedger()
     rows = []
     for row in day["intervals"]:
-        net = row["load_wh"] - row["solar_wh"]
-        grid = max(0, min(net, feeder))
-        curtailed = max(0, net - grid)
-        spill = max(0, grid - net)
+        net_wh = net_load_wh(row)
+        battery_wh = _solar_charge_wh(net_wh, soc_wh, config)
+        grid_wh = max(0, min(net_wh - battery_wh, feeder_cap))
+        curtailed_wh = max(0, net_wh - grid_wh - battery_wh)
+        spill_wh = max(0, grid_wh + battery_wh - net_wh)
+        soc_wh = soc_wh - battery_wh
+        ledger.add(row["index"], curtailed_wh, "feeder_cap")
         rows.append({
             "index": row["index"],
-            "grid_wh": grid,
-            "battery_wh": 0,
-            "soc_wh": soc,
-            "curtailed_wh": curtailed,
-            "spill_wh": spill,
-            "carbon_g": interval_carbon_g(grid, row.get("carbon_g_per_kwh", 0)),
-            "cost_milli": interval_cost_milli(grid, row.get("price_milli_per_kwh", 0)),
+            "grid_wh": grid_wh,
+            "battery_wh": battery_wh,
+            "soc_wh": soc_wh,
+            "curtailed_wh": curtailed_wh,
+            "spill_wh": spill_wh,
+            "carbon_g": interval_carbon_g(grid_wh,
+                                          row["carbon_g_per_kwh"]),
+            "cost_milli": interval_cost_milli(
+                grid_wh, row["price_milli_per_kwh"]),
         })
     return {
         "schema_version": 2,
         "intervals": rows,
-        "curtailments": [],
-        "totals": {
-            "grid_wh": sum(r["grid_wh"] for r in rows),
-            "carbon_g": sum(r["carbon_g"] for r in rows),
-            "cost_milli": sum(r["cost_milli"] for r in rows),
-            "curtailed_wh": sum(r["curtailed_wh"] for r in rows),
-        },
+        "curtailments": ledger.records(),
+        "totals": totals_for_rows(rows),
     }
 
 
 def replan(day, previous_plan=None):
+    """Replan after a forecast revision arrives."""
     return plan_day(day)

@@ -15,7 +15,7 @@ environment:
   base_image: python:3.12.8-slim-bookworm
   cpus: 2
   memory_mb: 4096
-  network: none-at-runtime
+  network: internal-compose-network
   solve_workspace: /app
   isolated_from:
     - /tests
@@ -26,11 +26,19 @@ instruction: instruction.md
 starter: src/grid_dispatch
 solution:
   entrypoint: solution/solve.sh
+  alternative_entrypoint: ALT=1 bash solution/solve.sh
+  patch_applier: solution/apply_patch.py
   reference_patch: solution/reference.patch
   alternative_patch: solution/alt_impl.patch
+services:
+  postgres: postgres:16-alpine
+  redis: redis:7.2-alpine
+  solve: python:3.12.8-slim-bookworm
+  db_init: db/init
 tests:
   command: python3 -m unittest discover -s tests -v
   behavior_suite: tests/test_dispatch_behaviors.py
+  platform_suite: tests/test_platform_modules.py
   anti_cheat_suite: tests/test_anti_cheat.py
 verification:
   entrypoint: verification/run_all.sh
@@ -50,7 +58,7 @@ acceptance_criteria:
   - Reference solution passes grading; empty submission fails.
   - Tests validated by mutation testing with a recorded report.
   - Milestone breakdown, dependency graph and per-milestone checkpoints.
-  - One model trial and anti-cheating audit recorded before delivery.
+  - One isolated replay and anti-cheating audit recorded before delivery.
   - Source and licensing statement with AI training and evaluation grant.
 timeouts:
   agent_seconds: 14400

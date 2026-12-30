@@ -1,12 +1,21 @@
 base image pinned: python:3.12.8-slim-bookworm
 copy source exists: src/
+copy source exists: db/
 copy source exists: environment/fixtures/
 copy source exists: instruction.md
 copy source exists: task.yaml
 no package installs in solve image
 compose has solve service
+compose has postgres service
+compose has redis service
+compose has postgres image pin
+compose has redis image pin
 compose has root Dockerfile build
-compose has network isolation
+compose has sql init mount
+compose has postgres healthcheck
+compose has redis healthcheck
+compose has healthy dependency gate
+compose has internal network isolation
 compose has cpu cap
 compose has memory cap
 dockerignore excludes grading tree

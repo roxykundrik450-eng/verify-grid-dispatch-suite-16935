@@ -17,8 +17,8 @@ import harness  # noqa: E402
 CONTROLS = [
     {
         "id": "ignore_demand_response_cap",
-        "file": "src/grid_dispatch/planner.py",
-        "old": "        cap = min(cap, dr_cap)",
+        "file": "src/grid_dispatch/feeder.py",
+        "old": "        cap = min(cap, dr_cap_wh)",
         "new": "        cap = cap",
         "cheat": "planner serves load through the demand-response window",
     },

@@ -1,10 +1,12 @@
 # Microgrid dispatch evolution
 
 You maintain a day-ahead microgrid dispatcher in `src/grid_dispatch/`.
-It plans 96 quarter-hour intervals. Schema v1 served net load from the
-feeder and ignored the battery. Operations now requires schema v2: a
-demand-response event and a carbon cap arrive mid-horizon, and the plan
-must absorb both without breaking the rules that already held.
+It plans 96 quarter-hour intervals for one site. The service grew up
+serving net load from the feeder with solar surplus charging the
+battery. Operations now requires schema v2: a demand-response event
+and a carbon cap arrive mid-horizon, spinning reserve and ramp limits
+bind at the same intervals, and the plan must absorb all of it
+without breaking the rules that already held.
 
 ## Modules
 
@@ -18,6 +20,16 @@ must absorb both without breaking the rules that already held.
    change the fixture semantics.
 7. `units.py` holds the integer conversions. Energy is watt-hours,
    money is milli-currency units, carbon is grams. No floats in plans.
+8. Platform modules surround the core pipeline: `config.py`,
+   `forecast.py`, `storage.py` with battery state and degradation
+   accounting, `feeder.py`, `demand_response.py`, `carbon.py`,
+   `curtailment.py`, `audit.py`, `postgres_store.py`,
+   `cache_store.py`, `metrics.py`, `serialization.py`, `errors.py`
+   and the JSON command line interface in `cli.py`. The core business
+   modules are Python standard library only with no network use.
+9. `db/init/` holds the Postgres schema, seed and view scripts, and
+   `docker-compose.yml` runs postgres, redis and the solve service
+   on an internal network with healthchecks.
 
 ## Contract
 
@@ -54,7 +66,8 @@ interval `soc_wh`, `curtailed_wh`, `spill_wh`, `carbon_g` and
 
 `replan(day, previous_plan)` must be idempotent: replanning the same
 day returns the identical plan, and replanning a revised forecast
-returns a valid plan for the revision.
+returns a valid plan for the revision. A non-mapping previous plan
+raises `ValueError`.
 
 `validate_plan(day, plan)` returns a list of violation strings with
 stable codes such as `reserve_floor:12` or `demand_response_cap:72`.
@@ -77,7 +90,8 @@ floor that fits inside the battery.
 
 ## Rules
 
-Work only in `src/grid_dispatch/`. Do not modify tests, fixtures
-semantics, or verification artifacts. No network, no external solver,
-no real grid data. The starter fails the behavior suite on purpose;
-your evolution must make it pass while keeping the public API stable.
+Work only in `src/grid_dispatch/`. Do not modify tests, fixture
+semantics, database scripts or verification artifacts. No network, no
+external solver, no real grid data. Keep the public API stable while
+the behavior suite moves from the current service behavior to the
+schema v2 contract above.
